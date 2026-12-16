@@ -1,13 +1,20 @@
 <form class="login-form" (ngSubmit)="onSubmit()">
   <ion-item class="form-field">
     <ion-label class="labelfont" position="floating">E-mail</ion-label>
-    <ion-input type="email" [(ngModel)]="loginData.email" name="email" required></ion-input>
+    <ion-input
+      type="email"
+      aria-label="E-mail"
+      [(ngModel)]="loginData.email"
+      name="email"
+      required
+    ></ion-input>
   </ion-item>
 
   <ion-item class="form-field">
     <ion-label class="labelfont" position="floating">Senha</ion-label>
     <ion-input
       type="password"
+      aria-label="Senha"
       [(ngModel)]="loginData.password"
       name="password"
       required

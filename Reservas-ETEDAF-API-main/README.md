@@ -1,71 +1,29 @@
-# Reservas ETEDAF API
+# Reservas ETEDAF — Backend (API REST)
 
-API em Node.js/Express para autenticação, gestão de usuários e reservas de salas/laboratórios da ETEDAF, com persistência no Turso.
+API REST em **Node.js 24 + Express** para o sistema **On Lab (ETEDAF)**, com persistência no **Turso** (`@libsql/client`), validação de payloads via **Zod**, rate limiting, logs estruturados com **Pino** e e-mails transacionais via **Resend**.
 
-## Objetivo
+Para visão geral do monorepo, governança, CI e atividades futuras no banco Turso, consulte o [README.md](../README.md) e o [AGENTS.md](../AGENTS.md) na raiz.
 
-Este backend centraliza:
-- autenticação com JWT e cookies `httpOnly`;
-- aprovação e gestão de usuários;
-- recuperação de senha por e-mail;
-- criação, edição e exclusão de reservas com regras de autorização.
+## Estrutura em Camadas
 
-## Stack
+* `server.js` — bootstrap Express, Helmet/CSP, `compression`, `pino-http`, CORS e rotas.
+* `config/` — leitura centralizada de ambiente (`appConfig.js`) e cliente Turso (`dbTurso.js`).
+* `routes/` — definição de endpoints (`/api/auth`, `/api/users`, `/api/salas`, `/api/class_reservations`).
+* `middleware/` — autenticação/autorização (`authMiddleware.js`), rate limiters (`rateLimiters.js`), validação Zod (`validate.js`) e tratamento global de erros (`errorHandler.js`).
+* `validators/` — schemas Zod (`schemas.js`).
+* `controllers/` — orquestração HTTP e regras de negócio.
+* `services/` — tokens (`tokenService.js`) e envio de e-mails com escape HTML (`emailService.js`).
+* `repositories/` — queries SQL isoladas (`userRepository.js`, `reservationRepository.js`, `salaRepository.js`).
+* `db/schema.sql` — referência do schema atual para documentação e testes locais.
 
-- Node.js + Express
-- Turso (`@libsql/client`)
-- JWT + cookies `httpOnly`
-- Resend para recuperação de senha
-- testes nativos do Node (`node --test`)
+## Comandos
 
-## Setup local
-
-1. Copie `.env.example` para `.env`.
-2. Preencha as variáveis de ambiente.
-3. Instale as dependências com `npm install`.
-4. Rode `npm run dev`.
-
-## Variáveis de ambiente
-
-- `PORT`
-- `NODE_ENV`
-- `FRONTEND_URL`
-- `JWT_SECRET`
-- `JWT_EXPIRES_IN`
-- `JWT_RESET_SECRET`
-- `RESET_TOKEN_EXPIRES_IN`
-- `ANDROID_MINIMUM_SUPPORTED_VERSION`
-- `ANDROID_LATEST_VERSION`
-- `ANDROID_STORE_URL`
-- `ANDROID_UPDATE_MESSAGE`
-- `TURSO_DATABASE_URL`
-- `TURSO_AUTH_TOKEN`
-- `TURSO_ID`
-- `RESEND_API_KEY`
-- `EMAIL_USER`
-- `EMAIL_PASS`
-
-## Scripts
-
-- `npm run dev`: sobe o backend com nodemon
-- `npm run start`: sobe o backend em modo simples
-- `npm run test`: roda os testes unitários
-- `npm run test:ci`: comando usado no CI
-
-## Segurança operacional
-
-- O arquivo `.env` não deve ser versionado.
-- O deploy em produção depende das variáveis configuradas no Render.
-- Alterações em autenticação, cookies, CORS e e-mail devem ser validadas localmente antes de subir.
-
-## Política de atualização do app
-
-- `GET /api/app/bootstrap?platform=android&version=2.2` retorna a política atual do aplicativo Android.
-- `ANDROID_MINIMUM_SUPPORTED_VERSION` define a menor versão que ainda pode continuar usando a API.
-- `ANDROID_LATEST_VERSION` informa a versão mais recente disponível na loja.
-- Quando o app nativo estiver abaixo da versão mínima, ele mostra uma mensagem obrigatória de atualização antes do uso normal.
-
-## Documentação do projeto
-
-- `CLAUDE.md`: fluxo operacional para IA e trabalho assistido
-- `etedaf-api.md`: spec viva do backend
+```bash
+npm install
+npm run dev          # Desenvolvimento com nodemon
+npm run lint         # ESLint 9
+npm run format:check # Prettier
+npm run test:ci      # Testes unitários e de integração (node --test)
+npm run test:vitest  # Testes smoke (Vitest)
+npm run knip         # Análise de arquivos/dependências sem uso
+```

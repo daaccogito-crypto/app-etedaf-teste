@@ -24,7 +24,7 @@ export default [
     },
   },
   {
-    files: ['**/*.mjs', 'tests/**/*.vitest.js'],
+    files: ['**/*.mjs', '**/*.vitest.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',

@@ -1,7 +1,8 @@
 {
-  "name": "reserva-projetores-api",
+  "name": "reservas-etedaf-api",
   "version": "1.0.0",
   "main": "server.js",
+  "description": "API REST para o sistema de reservas de salas e laboratórios da ETEDAF (On Lab)",
   "scripts": {
     "dev": "nodemon server.js",
     "test": "node --test",

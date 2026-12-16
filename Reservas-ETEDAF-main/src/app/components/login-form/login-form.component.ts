@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, Optional } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -16,13 +16,27 @@ export class LoginFormComponent {
   };
   isPasswordRecoveryEnabled = false;
   isLoading = false;
-  errorMessage: string = '';
+  errorMessage = '';
 
   constructor(
     private authService: AuthService,
     private router: Router,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    @Optional() private route?: ActivatedRoute
   ) {}
+
+  private getSafeRedirectUrl(): string {
+    const rawRedirect = this.route?.snapshot?.queryParamMap?.get('redirect') || '';
+    if (
+      rawRedirect.startsWith('/') &&
+      !rawRedirect.startsWith('//') &&
+      !rawRedirect.startsWith('/login')
+    ) {
+      return rawRedirect;
+    }
+
+    return '/home';
+  }
 
   onSubmit() {
     if (!this.loginData.email || !this.loginData.password) {
@@ -39,10 +53,9 @@ export class LoginFormComponent {
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: () => {
-          this.router.navigate(['/home']);
+          void this.router.navigateByUrl(this.getSafeRedirectUrl());
         },
         error: (err) => {
-          console.error('Erro no login:', err);
           this.handleLoginError(err);
         },
       });
@@ -58,7 +71,7 @@ export class LoginFormComponent {
     this.errorMessage = '';
 
     this.authService
-      .forgotPassword(this.loginData.email)
+      .forgotPassword(this.loginData.email.trim().toLowerCase())
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: async () => {
@@ -67,8 +80,7 @@ export class LoginFormComponent {
             'success'
           );
         },
-        error: (err) => {
-          console.error('Erro ao solicitar redefinição:', err);
+        error: () => {
           this.errorMessage = 'Erro ao enviar e-mail. Verifique o endereço.';
         },
       });
