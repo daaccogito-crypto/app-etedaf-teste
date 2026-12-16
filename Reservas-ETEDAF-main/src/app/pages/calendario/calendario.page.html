@@ -1,0 +1,129 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" (click)="voltar()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Selecione a data</ion-title>
+    <app-logout-button slot="end"></app-logout-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-shell calendar-shell">
+    <section class="page-hero">
+      <p class="eyebrow">Agendamento</p>
+      <h1>{{ salaNome || 'Reserva de laboratório' }}</h1>
+      <p>{{ breadcrumb }}</p>
+    </section>
+
+    <section class="calendar-panel surface-panel">
+      <p class="section-label">Escolha uma data dentro da semana disponível</p>
+      <ion-item class="calendar-field">
+        <ion-datetime
+          id="dataSelecionada"
+          name="dataSelecionada"
+          [min]="minDate"
+          [max]="maxDate"
+          [presentation]="'date'"
+          [(ngModel)]="selectedDate"
+          (ionChange)="onDateSelected($event)"
+        ></ion-datetime>
+      </ion-item>
+    </section>
+
+    <div *ngIf="selectedDate" #selectedDatePanel class="selected-date surface-panel">
+      <h3>Data selecionada</h3>
+      <p>{{ selectedDate | date: 'dd/MM/yyyy' }}</p>
+      <div class="buttons-container">
+        <ion-button (click)="abrirOpcoesAulas()">Escolher aulas</ion-button>
+        <ion-button color="danger" fill="outline" (click)="abrirOpcoesCancelamento()">Cancelar aulas</ion-button>
+      </div>
+    </div>
+
+    <section *ngIf="exibirAulasReservadas" #cancelPanel class="surface-panel booking-panel">
+      <p class="section-label">Selecione as aulas reservadas para cancelar</p>
+      <ion-item class="calendar-field">
+        <ion-label slot="start" for="aulasReservadasSelecionadas">Aulas reservadas</ion-label>
+        <ion-select
+          id="aulasReservadasSelecionadas"
+          name="aulasReservadasSelecionadas"
+          [(ngModel)]="aulasSelecionadasParaCancelar"
+          [multiple]="true"
+          class="select-overlay"
+        >
+          <ion-select-option
+            *ngFor="let aula of aulasReservadasUsuario; let i = index"
+            [id]="'aulaReservada-' + i"
+            [value]="aula"
+          >
+            {{ aula }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-button expand="block" color="danger" (click)="cancelarAulasSelecionadas()">
+        Cancelar aulas selecionadas
+      </ion-button>
+    </section>
+
+    <section *ngIf="exibirAulas" #bookingPanel class="surface-panel booking-panel">
+      <p class="section-label">Monte a reserva das aulas</p>
+
+      <ion-item class="calendar-field">
+        <ion-label slot="start" for="aulasSelecionadas">Aulas</ion-label>
+        <ion-select
+          id="aulasSelecionadas"
+          name="aulasSelecionadas"
+          [(ngModel)]="aulasSelecionadas"
+          (ionChange)="onAulasSelecionadasChange()"
+          multiple="true"
+          class="select-overlay"
+        >
+          <ion-select-option
+            *ngFor="let aula of aulasDisponiveis; let i = index"
+            [id]="'aula-' + i"
+            [value]="aula"
+          >
+            {{ aula }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <div *ngIf="aulasSelecionadas.length > 0" #bookingForm class="booking-form">
+        <ion-item class="calendar-field">
+          <ion-label for="componenteCurricular" position="stacked">Componente Curricular</ion-label>
+          <ion-input
+            #componenteCurricularInput
+            id="componenteCurricular"
+            name="componenteCurricular"
+            [(ngModel)]="componenteCurricular"
+            (ionFocus)="scrollToInput()"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item class="calendar-field">
+          <ion-label position="stacked">Ano/Turma</ion-label>
+          <ion-select id="anoTurma" name="anoTurma" [(ngModel)]="anoTurma" interface="action-sheet">
+            <ion-select-option *ngFor="let turma of turmas" [value]="turma">
+              {{ turma }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item class="calendar-field">
+          <ion-label for="objetivo" position="stacked">Objetivo</ion-label>
+          <ion-textarea
+            (ionFocus)="scrollToInput()"
+            id="objetivo"
+            name="objetivo"
+            [(ngModel)]="objetivo"
+          ></ion-textarea>
+        </ion-item>
+
+        <ion-button id="botaoAgendar" name="botaoAgendar" expand="block" (click)="agendar()">
+          Confirmar agendamento
+        </ion-button>
+      </div>
+    </section>
+  </div>
+</ion-content>

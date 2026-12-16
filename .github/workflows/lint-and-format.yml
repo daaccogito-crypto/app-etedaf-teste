@@ -1,0 +1,82 @@
+name: Lint, Format, Security & Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install Backend dependencies
+        working-directory: Reservas-ETEDAF-API-main
+        run: npm ci
+
+      - name: Install Frontend dependencies
+        working-directory: Reservas-ETEDAF-main
+        run: npm ci
+
+      - name: Check Prettier formatting (Backend)
+        working-directory: Reservas-ETEDAF-API-main
+        run: npm run format:check
+
+      - name: Check Prettier formatting (Frontend)
+        working-directory: Reservas-ETEDAF-main
+        run: npm run format:check
+
+      - name: Run ESLint (Backend)
+        working-directory: Reservas-ETEDAF-API-main
+        run: npm run lint
+
+      - name: Run ESLint (Frontend)
+        working-directory: Reservas-ETEDAF-main
+        run: npm run lint
+
+      - name: Production dependency security audit (Backend)
+        working-directory: Reservas-ETEDAF-API-main
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Production dependency security audit (Frontend)
+        working-directory: Reservas-ETEDAF-main
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Run Vitest unit & smoke tests (Backend)
+        working-directory: Reservas-ETEDAF-API-main
+        run: npm run test:vitest
+
+      - name: Run Node unit tests (Backend)
+        working-directory: Reservas-ETEDAF-API-main
+        env:
+          RESEND_API_KEY: re_ci_dummy_key
+          JWT_SECRET: ci_test_jwt_secret
+        run: npm run test:ci
+
+      - name: Run Vitest unit & smoke tests (Frontend)
+        working-directory: Reservas-ETEDAF-main
+        run: npm run test:vitest
+
+      - name: Install Playwright browsers
+        working-directory: Reservas-ETEDAF-main
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E + axe-core accessibility tests (Frontend)
+        working-directory: Reservas-ETEDAF-main
+        run: npm run test:e2e

@@ -1,0 +1,34 @@
+{
+  "name": "app-etedaf-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare": "husky",
+    "lint": "npm --prefix Reservas-ETEDAF-API-main run lint && npm --prefix Reservas-ETEDAF-main run lint",
+    "format": "prettier --write Reservas-ETEDAF-API-main Reservas-ETEDAF-main",
+    "format:check": "prettier --check Reservas-ETEDAF-API-main Reservas-ETEDAF-main",
+    "knip:api": "npm --prefix Reservas-ETEDAF-API-main run knip",
+    "knip:web": "npm --prefix Reservas-ETEDAF-main run knip",
+    "test:api": "npm --prefix Reservas-ETEDAF-API-main run test:vitest",
+    "test:web": "npm --prefix Reservas-ETEDAF-main run test:vitest",
+    "test:e2e": "npm --prefix Reservas-ETEDAF-main run test:e2e"
+  },
+  "lint-staged": {
+    "Reservas-ETEDAF-API-main/**/*.js": [
+      "./Reservas-ETEDAF-API-main/node_modules/.bin/eslint --config Reservas-ETEDAF-API-main/eslint.config.mjs",
+      "prettier --write"
+    ],
+    "Reservas-ETEDAF-main/src/**/*.{ts,html}": [
+      "./Reservas-ETEDAF-main/node_modules/.bin/eslint --config Reservas-ETEDAF-main/.eslintrc.json",
+      "prettier --write"
+    ],
+    "Reservas-ETEDAF-main/src/**/*.{scss,json}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3"
+  }
+}

@@ -1,0 +1,30 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" (click)="voltar()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Gestão</ion-title>
+    <app-logout-button slot="end"></app-logout-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-shell">
+    <section class="page-hero">
+      <p class="eyebrow">Administração</p>
+      <h1>Gestão de usuários</h1>
+      <p>Acompanhe solicitações pendentes e ajuste o perfil de acesso dos professores aprovados.</p>
+    </section>
+
+    <div class="management-grid">
+      <ion-button class="management-button" routerLink="/gestao/professores-pendentes" expand="block">
+        <ion-icon slot="start" name="time-outline"></ion-icon>
+        Professores Pendentes
+      </ion-button>
+      <ion-button class="management-button" routerLink="/gestao/professores-cadastrados" expand="block" color="secondary">
+        <ion-icon slot="start" name="people-outline"></ion-icon>
+        Professores Cadastrados
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

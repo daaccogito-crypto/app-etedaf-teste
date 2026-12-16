@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/package-lock.json
+**/dist
+**/www
+**/coverage
+**/android
+**/playwright-report
+**/test-results
+*.zip
+*.md
+cookies.txt

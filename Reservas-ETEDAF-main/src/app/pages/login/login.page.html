@@ -1,0 +1,47 @@
+<ion-content class="auth-page">
+  <div class="auth-shell">
+    <section class="brand-panel surface-panel">
+      <picture>
+        <source srcset="assets/logo.webp" type="image/webp" />
+        <img
+          src="assets/logo.png"
+          alt="Logo On Lab"
+          width="96"
+          height="96"
+          decoding="async"
+          fetchpriority="high"
+          class="logo"
+        />
+      </picture>
+      <p class="eyebrow">ETEDAF</p>
+      <h1>On Lab</h1>
+      <p class="brand-copy">
+        Reserve laboratórios com mais clareza, acompanhe agendamentos e mantenha a rotina pedagógica organizada.
+      </p>
+    </section>
+
+    <section class="login-panel surface-panel">
+      <p class="eyebrow">Acesso</p>
+      <h2>Entrar na plataforma</h2>
+      <p class="panel-copy">
+        Use seu e-mail institucional aprovado para acessar a central de reservas.
+      </p>
+
+      <app-login-form></app-login-form>
+
+      <div class="forgot-password-container">
+        <a (click)="openForgotPasswordModal()">Esqueci minha senha</a>
+      </div>
+
+      <div class="register-button">
+        <ion-button expand="block" (click)="openRegisterModal()" color="light">Solicitar cadastro</ion-button>
+      </div>
+    </section>
+  </div>
+
+  <div class="privacy-policy">
+    <p>On Lab é um aplicativo independente desenvolvido para facilitar a reserva de laboratórios.</p>
+    <p>Este aplicativo não possui vínculo, afiliação ou endosso de nenhuma instituição pública.</p>
+    <p>Veja mais informações da nossa política de privacidade <a [routerLink]="'/privacidade'">aqui</a>.</p>
+  </div>
+</ion-content>

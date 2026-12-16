@@ -1,0 +1,41 @@
+.approved-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.approved-card {
+  padding: 1.2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.user-copy h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--ion-color-dark);
+}
+
+.user-copy p {
+  margin: 0.35rem 0 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(12, 91, 140, 0.1);
+  color: var(--ion-color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@media (min-width: 860px) {
+  .approved-card {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}

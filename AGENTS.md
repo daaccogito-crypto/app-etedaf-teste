@@ -1,0 +1,80 @@
+# AGENTS.md
+
+Este documento define as diretrizes permanentes de engenharia, segurança e qualidade para qualquer agente ou modelo de IA trabalhando neste repositório.
+
+---
+
+## 1. Visão Geral da Arquitetura
+
+O repositório segue uma arquitetura cliente-servidor desacoplada:
+
+* `Reservas-ETEDAF-API-main/` — **Backend (API REST)** em Node.js + Express, persistência em Turso (`@libsql/client`), autenticação via JWT em cookies `httpOnly` e envio de e-mails transacionais via Resend.
+* `Reservas-ETEDAF-main/` — **Frontend Web e App Android** em Angular + Ionic + Capacitor, consumindo exclusivamente a API REST com envio de credenciais por cookie (`withCredentials: true`).
+* **Raiz do repositório** — automação compartilhada de qualidade (Prettier, Husky, `lint-staged` e workflows de CI).
+
+---
+
+## 2. Forma de Trabalho Esperada
+
+Ao executar qualquer tarefa:
+
+1. Compreenda o objetivo e verifique o impacto em autenticação, autorização, dados e contratos entre frontend e backend.
+2. Implemente o menor recorte necessário para resolver o problema sem introduzir regressões.
+3. Escreva ou atualize testes proporcionais à mudança.
+4. Execute lint, formatação, testes e build relevantes antes de concluir.
+5. Mantenha a documentação coerente quando houver mudança arquitetural ou de contrato.
+
+---
+
+## 3. Regras Obrigatórias
+
+### Segurança e Autenticação
+* Nunca exponha segredos, senhas, hashes, tokens, cookies ou payloads sensíveis em logs, respostas de erro ou arquivos versionados.
+* Nunca retorne `password` ou campos sensíveis em respostas da API; utilize os serializadores seguros do backend.
+* Não armazene `access_token` ou `refresh_token` em `localStorage` ou `sessionStorage` no frontend; preserve o modelo de sessão baseado em cookies `httpOnly` com `withCredentials: true`.
+* Toda rota administrativa deve exigir autenticação (`authenticate`) e verificação de papel (`adminOnly`) no backend, e proteção equivalente (`AuthGuard` + `AdminGuard`) no frontend.
+* Operações de edição ou exclusão de reservas devem validar no backend que o solicitante é o dono do recurso ou administrador.
+* Nunca quebre os fluxos essenciais: login, logout, renovação de sessão, recuperação/redefinição de senha, aprovação de cadastros, alteração de papel e gestão de reservas.
+
+### Qualidade e Verificação
+* Não deixe o repositório com lint, testes ou build quebrados.
+* Antes de alterar políticas de CORS, cookies ou sessão, valide a compatibilidade entre ambiente local, produção web e WebView Android (Capacitor).
+
+---
+
+## 4. Áreas Sensíveis
+
+Trate alterações nos seguintes módulos com cautela redobrada e validação explícita:
+
+* **Backend:** `server.js`, `config/appConfig.js`, `middleware/authMiddleware.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/class_reservationsController.js`.
+* **Frontend:** `src/app/services/auth.service.ts`, `src/app/interceptors/auth.interceptor.ts`, `src/app/guards/`, `src/environments/`, `capacitor.config.ts` e páginas de gestão e calendário.
+
+---
+
+## 5. Mudanças que Exigem Confirmação Humana
+
+Solicite confirmação explícita antes de realizar:
+
+* Troca de framework, banco de dados, provedor de e-mail ou estratégia de autenticação/sessão.
+* Alteração de URLs públicas ou variáveis de ambiente de produção.
+* Remoção de funcionalidades administrativas ou de fluxos críticos de negócio.
+
+---
+
+## 6. Comandos de Validação
+
+* **Raiz:** `npm run lint`, `npm run format:check`, `npm run knip:api`, `npm run knip:web`, `npm run test:api`, `npm run test:web`, `npm run test:e2e`.
+* **Backend (`Reservas-ETEDAF-API-main`):** `npm run lint`, `npm run test:ci`, `npm run test:vitest`, `npm run knip`.
+* **Frontend (`Reservas-ETEDAF-main`):** `npm run lint`, `npm run test:ci`, `npm run test:vitest`, `npm run build`, `npm run test:e2e`.
+
+---
+
+## 7. Boas Práticas e Recomendações Extras para o Novo Projeto
+
+Recomendações de arquitetura e segurança para evolução futura ou reaproveitamento em novos projetos:
+
+* **Uso único do link de redefinição (Single-Use Token):** Incluir o fingerprint da senha atual no payload do token de reset (ou armazenar o hash do token no banco marcando-o como consumido) para invalidar o link imediatamente após o primeiro uso, mesmo antes da expiração.
+* **Proteção contra abuso (Rate Limiting):** Aplicar limite de requisições por IP e por e-mail em rotas sensíveis (como `/login` e `/forgot-password`) para mitigar força bruta e disparo em massa de e-mails.
+* **Proteção contra enumeração de contas:** Manter respostas genéricas e consistentes em fluxos como recuperação de senha para não revelar quais e-mails estão cadastrados.
+* **Domínio de e-mail autenticado:** Configurar registros DNS (`SPF`, `DKIM` e `DMARC`) no provedor de e-mail transacional antes de publicar em produção.
+* **Cobertura de testes de ponta a ponta:** Garantir testes automatizados cobrindo autenticação, autorização por papel, detecção de conflito de reservas, acessibilidade e fluxos críticos de recuperação de senha.
