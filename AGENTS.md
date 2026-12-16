@@ -52,8 +52,8 @@ Ao executar qualquer tarefa:
 
 Trate alterações nos seguintes módulos com cautela redobrada e validação explícita:
 
-* **Backend:** `server.js`, `config/appConfig.js`, `middleware/authMiddleware.js`, `middleware/rateLimiters.js`, `validators/schemas.js`, `services/tokenService.js`, `services/emailService.js`, `repositories/`, `controllers/authController.js`, `controllers/userController.js`, `controllers/class_reservationsController.js`, `controllers/classController.js`.
-* **Frontend:** `src/app/services/auth.service.ts`, `src/app/interceptors/auth.interceptor.ts`, `src/app/guards/`, `src/environments/`, `capacitor.config.ts`, `src/index.html` (CSP) e páginas de gestão, calendário e reservas.
+* **Backend:** `server.js`, `instrument.js`, `config/appConfig.js`, `db/schema.sql`, `db/migrate.js`, `middleware/authMiddleware.js`, `middleware/rateLimiters.js`, `validators/schemas.js`, `services/tokenService.js`, `services/emailService.js`, `repositories/`, `controllers/authController.js`, `controllers/userController.js`, `controllers/class_reservationsController.js`, `controllers/classController.js`.
+* **Frontend:** `src/main.ts`, `src/app/app.module.ts`, `src/app/services/auth.service.ts`, `src/app/interceptors/auth.interceptor.ts`, `src/app/guards/`, `src/environments/`, `capacitor.config.ts`, `src/index.html` (CSP) e páginas de gestão, calendário e reservas.
 
 ---
 
@@ -88,17 +88,12 @@ Recomendações de arquitetura e segurança para evolução futura ou reaproveit
 
 ---
 
-## 8. Atividades Futuras Dependentes de Alteração no Banco Turso
+## 8. Migrações e Evoluções no Banco Turso
 
-As melhorias abaixo exigem migração ou alteração estrutural no banco de dados **Turso** e devem ser planejadas e aplicadas com janela de manutenção e backup prévio:
+O schema evolutivo (`db/schema.sql`) e o script idempotente (`db/migrate.js`) já implementam no código e no ambiente de testes:
 
-* **Normalização atômica de horários (`reservation_slots`):** Criar tabela filha `reservation_slots (reservation_id, class_id, date, slot)` com constraint `UNIQUE(class_id, date, slot)` para eliminar de forma definitiva qualquer condição de corrida (*race condition*) na criação/edição simultânea de reservas.
-* **Criação de índices de performance no Turso:**
-  * `CREATE INDEX IF NOT EXISTS idx_reservations_class_date ON class_reservations(classId, date);`
-  * `CREATE INDEX IF NOT EXISTS idx_reservations_teacher ON class_reservations(teacherId);`
-  * `CREATE INDEX IF NOT EXISTS idx_refresh_tokens_token ON refresh_tokens(token);`
-  * `CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires ON refresh_tokens(expires_at);`
-  * `CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email);`
-* **Status/Manutenção de salas em `classes`:** Adicionar coluna `active INTEGER NOT NULL DEFAULT 1` (e opcionalmente `description` / `capacity`) na tabela `classes` para permitir colocar salas em manutenção sem excluí-las.
-* **Trilha de auditoria em reservas (`class_reservations`):** Adicionar colunas `updated_at`, `updated_by` e tabela de histórico/cancelamento (`cancelled_at`, `cancelled_by`) para rastreabilidade administrativa.
-* **Migrações versionadas automatizadas:** Adotar execução automatizada de scripts SQL incrementais a partir de `Reservas-ETEDAF-API-main/db/schema.sql` em pipeline dedicado de banco de dados.
+* **Normalização atômica de horários (`reservation_slots`):** tabela filha `reservation_slots (reservation_id, class_id, date, slot)` com constraint `UNIQUE(class_id, date, slot)` e transações em `reservationRepository.js` para eliminar condições de corrida (*race conditions*).
+* **Índices de performance:** `idx_reservations_class_date`, `idx_reservations_teacher`, `idx_refresh_tokens_token`, `idx_refresh_tokens_expires`, `idx_users_email` (UNIQUE) e `idx_reservation_slots_res`.
+* **Status/Manutenção de salas em `classes`:** colunas `active INTEGER NOT NULL DEFAULT 1` e `description TEXT`.
+* **Trilha de auditoria em reservas:** colunas `updated_at`, `updated_by` em `class_reservations` e tabela `reservation_cancellations`.
+* **Atenção para produção:** ao aplicar estas alterações no banco Turso de produção, execute `npm --prefix Reservas-ETEDAF-API-main run db:migrate` em janela de manutenção com backup prévio e confirmação humana explícita.
