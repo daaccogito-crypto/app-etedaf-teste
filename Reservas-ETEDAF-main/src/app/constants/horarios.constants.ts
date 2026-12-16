@@ -1,0 +1,33 @@
+export const AULAS_DISPONIVEIS: readonly string[] = [
+  'Aula 01',
+  'Aula 02',
+  'Aula 03',
+  'Aula 04',
+  'Aula 05',
+  'Aula 06',
+  'Aula 07',
+  'Aula 08',
+  'Aula 09',
+  'Noite 1',
+  'Noite 2',
+  'Noite 3',
+  'Noite 4',
+  'Noite 5',
+];
+
+export const TURMAS_DISPONIVEIS: readonly string[] = [
+  '1º DG - A',
+  '1º DG - B',
+  '1º ST - A',
+  '1º ST - B',
+  '2º DG - A',
+  '2º DG - B',
+  '2º ST',
+  '3º DG - A',
+  '3º DG - B',
+  '3º ST',
+  'SUB ST 1',
+  'SUB ST 2',
+  'SUB ST 3',
+  'SUB DG 3',
+];

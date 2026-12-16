@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { of } from 'rxjs';
 
@@ -12,9 +13,12 @@ describe('AgendamentosPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AgendamentosPage],
-      imports: [IonicModule.forRoot()],
+      imports: [IonicModule.forRoot(), FormsModule],
       providers: [
-        { provide: ApiService, useValue: { getSalas: () => of([]), getReservations: () => of([]) } },
+        {
+          provide: ApiService,
+          useValue: { getSalas: () => of([]), getReservations: () => of([]) },
+        },
         { provide: ModalController, useValue: { create: jasmine.createSpy('create') } },
       ],
     }).compileComponents();

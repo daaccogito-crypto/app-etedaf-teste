@@ -9,12 +9,7 @@ import { ErroPageRoutingModule } from './erro-routing.module';
 import { ErroPage } from './erro.page';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    ErroPageRoutingModule
-  ],
-  declarations: [ErroPage]
+  imports: [CommonModule, FormsModule, IonicModule, ErroPageRoutingModule],
+  declarations: [ErroPage],
 })
 export class ErroPageModule {}

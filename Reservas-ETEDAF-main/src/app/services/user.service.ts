@@ -1,44 +1,49 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { throwError } from 'rxjs';
+import { UserRole, UserSummary } from '../models/user.model';
 
-
-type UserRole = 'admin' | 'teacher';
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserService {
-  private apiUrlPrincipal = environment.apiUrl;
-  private apiUrl = `${this.apiUrlPrincipal}/users`;
+  private apiUrl = `${environment.apiUrl}/users`;
   private validRoles: UserRole[] = ['admin', 'teacher'];
-
-
 
   constructor(private http: HttpClient) {}
 
-  getPendingUsers(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/pending`, { withCredentials: true });
+  getPendingUsers(): Observable<UserSummary[]> {
+    return this.http.get<UserSummary[]>(`${this.apiUrl}/pending`, { withCredentials: true });
   }
 
-  approveUser(userId: string): Observable<any> {
-    return this.http.put(`${this.apiUrl}/approve/${userId}`, {}, { withCredentials: true });
+  approveUser(userId: number | string): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(
+      `${this.apiUrl}/approve/${userId}`,
+      {},
+      { withCredentials: true }
+    );
   }
 
-  rejectUser(userId: string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/reject/${userId}`, { withCredentials: true });
+  rejectUser(userId: number | string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/reject/${userId}`, {
+      withCredentials: true,
+    });
   }
 
-  getApprovedUsers(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/approved`, { withCredentials: true });
+  getApprovedUsers(): Observable<UserSummary[]> {
+    return this.http.get<UserSummary[]>(`${this.apiUrl}/approved`, { withCredentials: true });
   }
-  changeUserRole(userId: string, role: string): Observable<any> {
-    // Validar role antes de enviar
+
+  changeUserRole(userId: number | string, role: string): Observable<{ message: string }> {
     if (!this.validRoles.includes(role.toLowerCase() as UserRole)) {
-      return throwError(() => new Error(`Função inválida`));
+      return throwError(() => new Error('Função inválida'));
     }
-    return this.http.put(`${this.apiUrl}/change-role/${userId}`, { role }, { withCredentials: true });
+
+    return this.http.put<{ message: string }>(
+      `${this.apiUrl}/change-role/${userId}`,
+      { role },
+      { withCredentials: true }
+    );
   }
 }
-

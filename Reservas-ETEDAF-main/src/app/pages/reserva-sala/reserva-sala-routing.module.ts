@@ -6,8 +6,8 @@ import { ReservaSalaPage } from './reserva-sala.page';
 const routes: Routes = [
   {
     path: '',
-    component: ReservaSalaPage
-  }
+    component: ReservaSalaPage,
+  },
 ];
 
 @NgModule({

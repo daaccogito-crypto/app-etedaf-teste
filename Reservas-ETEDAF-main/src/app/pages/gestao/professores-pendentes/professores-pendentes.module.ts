@@ -15,8 +15,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
     FormsModule,
     IonicModule,
     ProfessoresPendentesPageRoutingModule,
-    SharedModule
+    SharedModule,
   ],
-  declarations: [ProfessoresPendentesPage]
+  declarations: [ProfessoresPendentesPage],
 })
 export class ProfessoresPendentesPageModule {}

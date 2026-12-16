@@ -1,45 +1,114 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { shareReplay } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
+import { Sala } from '../models/sala.model';
+import { CreateReservationPayload, Reservation } from '../models/reservation.model';
+import { PublicTeacher } from '../models/user.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ApiService {
   private apiUrl = environment.apiUrl;
+  private professoresCache$: Observable<{ data: PublicTeacher[] }> | null = null;
 
   constructor(private http: HttpClient) {}
 
-  // Busca todas as salas
-  getSalas(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/salas`, { withCredentials: true});
+  getSalas(): Observable<Sala[]> {
+    return this.http.get<Sala[]>(`${this.apiUrl}/salas`, { withCredentials: true });
   }
 
-  // Cria uma reserva de sala
-  createReservation(reservationData: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/class_reservations`, reservationData, { withCredentials: true });
+  createSala(name: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/salas`,
+      { name },
+      { withCredentials: true }
+    );
   }
 
-  getReservations(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/class_reservations`, { withCredentials: true});
+  updateSala(id: number, name: string): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(
+      `${this.apiUrl}/salas/${id}`,
+      { name },
+      { withCredentials: true }
+    );
   }
 
-  getReservationsByDate(date: string, classId: number) {
-    return this.http.get<any[]>(`${this.apiUrl}/class_reservations?date=${date}&classId=${classId}`, { withCredentials: true});
+  deleteSala(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/salas/${id}`, {
+      withCredentials: true,
+    });
   }
 
-  updateReservation(id: number, data: any): Observable<any> {
-    return this.http.put(`${this.apiUrl}/class_reservations/${id}`, data, { withCredentials: true });
+  createReservation(reservationData: CreateReservationPayload): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/class_reservations`,
+      reservationData,
+      { withCredentials: true }
+    );
   }
 
-  deleteReservation(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/class_reservations/${id}`, { withCredentials: true});
+  getReservations(filters?: {
+    month?: string;
+    from?: string;
+    to?: string;
+    mine?: boolean;
+  }): Observable<Reservation[]> {
+    let params = new HttpParams();
+    if (filters?.month) {
+      params = params.set('month', filters.month);
+    }
+    if (filters?.from) {
+      params = params.set('from', filters.from);
+    }
+    if (filters?.to) {
+      params = params.set('to', filters.to);
+    }
+    if (filters?.mine) {
+      params = params.set('mine', 'true');
+    }
+
+    return this.http.get<Reservation[]>(`${this.apiUrl}/class_reservations`, {
+      params,
+      withCredentials: true,
+    });
   }
 
-  getProfessores(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/users/approved-teachers`, { withCredentials: true });
+  getMyReservations(): Observable<Reservation[]> {
+    return this.getReservations({ mine: true });
   }
 
+  getReservationsByDate(date: string, classId: number): Observable<Reservation[]> {
+    const params = new HttpParams().set('date', date).set('classId', String(classId));
+    return this.http.get<Reservation[]>(`${this.apiUrl}/class_reservations`, {
+      params,
+      withCredentials: true,
+    });
+  }
+
+  updateReservation(id: number, data: { time: string }): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.apiUrl}/class_reservations/${id}`, data, {
+      withCredentials: true,
+    });
+  }
+
+  deleteReservation(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/class_reservations/${id}`, {
+      withCredentials: true,
+    });
+  }
+
+  getProfessores(forceRefresh = false): Observable<{ data: PublicTeacher[] }> {
+    if (!this.professoresCache$ || forceRefresh) {
+      this.professoresCache$ = this.http
+        .get<{ data: PublicTeacher[] }>(`${this.apiUrl}/users/approved-teachers`, {
+          withCredentials: true,
+        })
+        .pipe(shareReplay(1));
+    }
+
+    return this.professoresCache$;
+  }
 }
-

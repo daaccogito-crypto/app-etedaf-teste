@@ -10,13 +10,7 @@ import { CalendarioPage } from './calendario.page';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    CalendarioPageRoutingModule,
-    SharedModule,
-  ],
-  declarations: [CalendarioPage]
+  imports: [CommonModule, FormsModule, IonicModule, CalendarioPageRoutingModule, SharedModule],
+  declarations: [CalendarioPage],
 })
 export class CalendarioPageModule {}

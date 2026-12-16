@@ -16,7 +16,8 @@
       <p class="eyebrow">ETEDAF</p>
       <h1>On Lab</h1>
       <p class="brand-copy">
-        Reserve laboratórios com mais clareza, acompanhe agendamentos e mantenha a rotina pedagógica organizada.
+        Reserve laboratórios com mais clareza, acompanhe agendamentos e mantenha a rotina pedagógica
+        organizada.
       </p>
     </section>
 
@@ -30,18 +31,27 @@
       <app-login-form></app-login-form>
 
       <div class="forgot-password-container">
-        <a (click)="openForgotPasswordModal()">Esqueci minha senha</a>
+        <button type="button" class="forgot-link" (click)="openForgotPasswordModal()">
+          Esqueci minha senha
+        </button>
       </div>
 
       <div class="register-button">
-        <ion-button expand="block" (click)="openRegisterModal()" color="light">Solicitar cadastro</ion-button>
+        <ion-button expand="block" (click)="openRegisterModal()" color="light"
+          >Solicitar cadastro</ion-button
+        >
       </div>
     </section>
   </div>
 
   <div class="privacy-policy">
-    <p>On Lab é um aplicativo independente desenvolvido para facilitar a reserva de laboratórios.</p>
+    <p>
+      On Lab é um aplicativo independente desenvolvido para facilitar a reserva de laboratórios.
+    </p>
     <p>Este aplicativo não possui vínculo, afiliação ou endosso de nenhuma instituição pública.</p>
-    <p>Veja mais informações da nossa política de privacidade <a [routerLink]="'/privacidade'">aqui</a>.</p>
+    <p>
+      Veja mais informações da nossa política de privacidade
+      <a [routerLink]="'/privacidade'">aqui</a>.
+    </p>
   </div>
 </ion-content>

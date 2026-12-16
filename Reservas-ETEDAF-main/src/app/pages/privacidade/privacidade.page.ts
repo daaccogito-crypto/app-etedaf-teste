@@ -1,15 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-privacidade',
   templateUrl: './privacidade.page.html',
   styleUrls: ['./privacidade.page.scss'],
 })
-export class PrivacidadePage implements OnInit {
-
-  constructor() { }
-
-  ngOnInit() {
-  }
-
-}
+export class PrivacidadePage {}

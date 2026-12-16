@@ -1,24 +1,19 @@
 const express = require('express');
-const router = express.Router();
 const {
   createReservation,
   getAllReservations,
   deleteReservation,
   updateReservation,
-} = require('../controllers/class_reservationsController'); // Importa o controlador de reservas
-const { authenticate } = require('../middleware/authMiddleware'); // Importa o middleware de autenticação
+} = require('../controllers/class_reservationsController');
+const { authenticate } = require('../middleware/authMiddleware');
+const { validate } = require('../middleware/validate');
+const { createReservationSchema, updateReservationSchema } = require('../validators/schemas');
 
-// Rota para criar uma nova reserva
-router.post('/', authenticate, createReservation);
+const router = express.Router();
 
-// Rota para listar todas as reservas
+router.post('/', authenticate, validate(createReservationSchema), createReservation);
 router.get('/', authenticate, getAllReservations);
-
-// Rota para excluir uma reserva
 router.delete('/:id', authenticate, deleteReservation);
-
-// Rota para excluir uma reserva
-router.put('/:id', authenticate, updateReservation);
+router.put('/:id', authenticate, validate(updateReservationSchema), updateReservation);
 
 module.exports = router;
-

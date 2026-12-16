@@ -9,12 +9,7 @@ import { PrivacidadePageRoutingModule } from './privacidade-routing.module';
 import { PrivacidadePage } from './privacidade.page';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    PrivacidadePageRoutingModule
-  ],
-  declarations: [PrivacidadePage]
+  imports: [CommonModule, FormsModule, IonicModule, PrivacidadePageRoutingModule],
+  declarations: [PrivacidadePage],
 })
 export class PrivacidadePageModule {}

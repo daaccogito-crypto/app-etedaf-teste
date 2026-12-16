@@ -6,8 +6,8 @@ import { ErroPage } from './erro.page';
 const routes: Routes = [
   {
     path: '',
-    component: ErroPage
-  }
+    component: ErroPage,
+  },
 ];
 
 @NgModule({

@@ -6,8 +6,8 @@ import { ProfessoresPendentesPage } from './professores-pendentes.page';
 const routes: Routes = [
   {
     path: '',
-    component: ProfessoresPendentesPage
-  }
+    component: ProfessoresPendentesPage,
+  },
 ];
 
 @NgModule({

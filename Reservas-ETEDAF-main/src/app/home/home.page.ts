@@ -12,7 +12,10 @@ export class HomePage implements OnInit, OnDestroy {
   isAdmin: boolean = false;
   private userSub!: Subscription;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   ngOnInit() {
     this.checkUserRole();
@@ -23,7 +26,7 @@ export class HomePage implements OnInit, OnDestroy {
     this.userSub = this.authService.getCurrentUser().subscribe({
       next: (user) => {
         this.isAdmin = user?.role === 'admin';
-      }
+      },
     });
   }
 
@@ -38,4 +41,3 @@ export class HomePage implements OnInit, OnDestroy {
     this.router.navigate([route]);
   }
 }
-

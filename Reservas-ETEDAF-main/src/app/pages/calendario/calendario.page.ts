@@ -1,67 +1,55 @@
 import { ActivatedRoute, Router } from '@angular/router';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Location } from '@angular/common';
+import { EMPTY, forkJoin, map, Subject, switchMap, take, takeUntil } from 'rxjs';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { Keyboard } from '@capacitor/keyboard';
+import { Capacitor, PluginListenerHandle } from '@capacitor/core';
+import { IonContent } from '@ionic/angular';
 import { ApiService } from 'src/app/services/api.service';
 import { AuthService } from 'src/app/services/auth.service';
-import { Location } from '@angular/common';
-import { EMPTY, map, switchMap } from 'rxjs';
-import { format, previousDay, startOfToday } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { ViewChild, ElementRef } from '@angular/core';
-import { Keyboard } from '@capacitor/keyboard';
-import { IonContent } from '@ionic/angular';
-import { Platform } from '@ionic/angular';
-function getSaoPauloTimestamp() {
-  const formatter = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'America/Sao_Paulo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-
-  const parts = formatter
-    .formatToParts(new Date())
-    .filter((part) => part.type !== 'literal')
-    .reduce((acc, part) => {
-      acc[part.type] = part.value;
-      return acc;
-    }, {} as Record<string, string>);
-
-  return `${parts['year']}-${parts['month']}-${parts['day']} ${parts['hour']}:${parts['minute']}:${parts['second']}`;
-}
+import { NotificationService } from 'src/app/services/notification.service';
+import { AULAS_DISPONIVEIS, TURMAS_DISPONIVEIS } from 'src/app/constants/horarios.constants';
+import { Reservation } from 'src/app/models/reservation.model';
+import {
+  getSaoPauloTimestamp,
+  getWeeklyBookingWindow,
+  parseTimeSlots,
+} from 'src/app/utils/date.util';
 
 @Component({
   selector: 'app-calendario',
   templateUrl: './calendario.page.html',
   styleUrls: ['./calendario.page.scss'],
 })
-export class CalendarioPage implements OnInit {
-  keyboardHeight: number = 0;
-  breadcrumb: string = 'ETEDAF > Reserva de Salas'; // Valor padrão
-  salaId: number = 0; // ID da sala selecionada
-  selectedDate: string = ''; // Data selecionada pelo usuário
-  salaNome: string | null = null; // Nome da sala selecionada
+export class CalendarioPage implements OnInit, OnDestroy {
+  keyboardHeight = 0;
+  breadcrumb = 'ETEDAF > Reserva de Salas';
+  salaId = 0;
+  selectedDate = '';
+  salaNome: string | null = null;
 
-  minDate: string = ''; // Data mínima para o calendário
-  maxDate: string = ''; // Data máxima para o calendário
+  minDate = '';
+  maxDate = '';
 
-  exibirAulas: boolean = false; // Controla a exibição das aulas
-  exibirAulasReservadas: boolean = false; // Controla a exibição das opções de cancelamento
-  aulasReservadasUsuario: string[] = []; // Apenas aulas reservadas pelo usuário
-  aulasSelecionadasParaCancelar: string[] = []; // Aulas que o usuário deseja cancelar
+  exibirAulas = false;
+  exibirAulasReservadas = false;
+  aulasReservadasUsuario: string[] = [];
+  aulasSelecionadasParaCancelar: string[] = [];
 
-  aulasDisponiveis: string[] = ['Aula 01', 'Aula 02', 'Aula 03', 'Aula 04', 'Aula 05', 'Aula 06', 'Aula 07', 'Aula 08', 'Aula 09', 'Noite 1', 'Noite 2', 'Noite 3', 'Noite 4', 'Noite 5']; // Aulas disponíveis
-  aulasSelecionadas: string[] = []; // Aulas escolhidas
-  componenteCurricular: string = ''; // Componente curricular
-  anoTurma: string = ''; // Ano/Turma
-  objetivo: string = ''; // Objetivo da aula
+  aulasDisponiveis: string[] = [...AULAS_DISPONIVEIS];
+  aulasSelecionadas: string[] = [];
+  componenteCurricular = '';
+  anoTurma = '';
+  objetivo = '';
 
-  aulasExibidas: { nome: string; reservada: boolean }[] = []; // Lista de aulas com status de reserva
+  aulasExibidas: { nome: string; reservada: boolean }[] = [];
+  turmas: string[] = [...TURMAS_DISPONIVEIS];
 
-  turmas: string[] = ['1º DG - A', '1º DG - B', '1º ST - A', '1º ST - B', '2º DG - A', '2º DG - B', '2º ST', '3º DG - A', '3º DG - B', '3º ST', 'SUB ST 1', 'SUB ST 2', 'SUB ST 3', 'SUB DG 3'];
+  private dateRefreshTimer: ReturnType<typeof setInterval> | null = null;
+  private keyboardListeners: PluginListenerHandle[] = [];
+  private destroy$ = new Subject<void>();
 
   @ViewChild('componenteCurricularInput', { read: ElementRef })
   componenteCurricularInput!: ElementRef;
@@ -81,23 +69,13 @@ export class CalendarioPage implements OnInit {
     private location: Location,
     private apiService: ApiService,
     private authService: AuthService,
-    private platform: Platform
-  ) {
-    Keyboard.addListener('keyboardWillShow', (info) => {
-      this.keyboardHeight = info.keyboardHeight;
-      document.documentElement.style.setProperty('--keyboard-height', `${info.keyboardHeight}px`);
-    });
-
-    Keyboard.addListener('keyboardWillHide', () => {
-      document.documentElement.style.removeProperty('--keyboard-height');
-    });
-  }
+    private notificationService: NotificationService
+  ) {}
 
   ngOnInit() {
-    this.calcularDatas(); // ✅ Calcula datas baseadas no sábado
+    this.calcularDatas();
+    void this.setupKeyboardListeners();
 
-    //-----------------------------------------------------------
-    // Resto do código (navegação, salaId, etc.) permanece igual:
     const navigationState = this.router.getCurrentNavigation()?.extras.state;
     this.salaNome = navigationState?.['nome'] || null;
     if (this.salaNome) {
@@ -109,46 +87,65 @@ export class CalendarioPage implements OnInit {
       this.salaId = Number(id);
     }
 
-    // Atualiza automaticamente no sábado à meia-noite
-    setInterval(() => {
+    this.dateRefreshTimer = setInterval(() => {
       this.calcularDatas();
-    }, 60000); // Verifica a cada minuto
+    }, 60000);
+  }
+
+  ngOnDestroy() {
+    if (this.dateRefreshTimer) {
+      clearInterval(this.dateRefreshTimer);
+      this.dateRefreshTimer = null;
+    }
+
+    for (const listener of this.keyboardListeners) {
+      void listener.remove();
+    }
+    this.keyboardListeners = [];
+    document.documentElement.style.removeProperty('--keyboard-height');
+
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private async setupKeyboardListeners() {
+    if (!Capacitor.isNativePlatform()) {
+      return;
+    }
+
+    try {
+      const showListener = await Keyboard.addListener('keyboardWillShow', (info) => {
+        this.keyboardHeight = info.keyboardHeight;
+        document.documentElement.style.setProperty('--keyboard-height', `${info.keyboardHeight}px`);
+      });
+      const hideListener = await Keyboard.addListener('keyboardWillHide', () => {
+        document.documentElement.style.removeProperty('--keyboard-height');
+      });
+      this.keyboardListeners.push(showListener, hideListener);
+    } catch {
+      // Ignore on unsupported environments
+    }
   }
 
   calcularDatas() {
-    const hoje = startOfToday(); // Data atual sem hora
-    let ultimoSabado: Date;
-
-    // Se hoje for sábado (dia 6), use hoje. Senão, busque o próximo sábado.
-    if (hoje.getDay() === 6) { // 6 = Sábado
-      ultimoSabado = new Date(hoje); // Hoje já é sábado
-    } else {
-      ultimoSabado = previousDay(hoje, 6); // Sábado anterior
-    }
-
-    // Define minDate como o sábado à 00:00
-    this.minDate = ultimoSabado.toISOString();
-
-    // Define maxDate como a sexta-feira seguinte à 23:59
-    const maxDate = new Date(ultimoSabado);
-    maxDate.setDate(ultimoSabado.getDate() + 6);
-    maxDate.setHours(23, 59, 59);
-    this.maxDate = maxDate.toISOString();
+    const windowRange = getWeeklyBookingWindow();
+    this.minDate = windowRange.minDate;
+    this.maxDate = windowRange.maxDate;
   }
 
   onDateSelected(event: any) {
-    // Captura o valor da data
-    const rawDateStr = event.detail.value; // Exemplo: "2025-01-31T02:17:00"
-    // Extrair apenas a parte da data (YYYY-MM-DD), ignorando a hora
-    const dateOnlyStr = rawDateStr.split('T')[0]; // Resultado: "2025-01-31"
-    // Garantindo que a data seja corretamente interpretada sem ajustes de fuso
+    const rawDateStr = event?.detail?.value;
+    if (!rawDateStr || typeof rawDateStr !== 'string') {
+      return;
+    }
+
+    const dateOnlyStr = rawDateStr.split('T')[0];
     const [year, month, day] = dateOnlyStr.split('-').map(Number);
-    const rawDate = new Date(year, month - 1, day); // Criar a data sem ajuste de fuso
-    // Formatando a data para o formato brasileiro (DD-MM-YYYY)
+    const rawDate = new Date(year, month - 1, day);
+
     this.selectedDate = format(rawDate, 'yyyy-MM-dd', { locale: ptBR });
     this.exibirAulas = false;
     this.exibirAulasReservadas = false;
-    this.scrollToSection(() => this.bookingPanel);
     this.aulasSelecionadas = [];
     this.aulasSelecionadasParaCancelar = [];
     this.componenteCurricular = '';
@@ -156,119 +153,152 @@ export class CalendarioPage implements OnInit {
     this.objetivo = '';
     this.scrollToSection(() => this.selectedDatePanel);
 
-    this.authService.getCurrentUser().pipe(
-      switchMap(user => {
-        if (!user) {
-          return EMPTY;
-        }
-        const userId = user.id;
-        return this.apiService.getReservationsByDate(this.selectedDate, this.salaId).pipe(
-          map(reservas => ({ reservas, userId }))
-        );
-      })
-    ).subscribe(
-      ({ reservas, userId }) => {
-        // Criar um novo array para restaurar todas as aulas disponíveis
-        const aulasTotais = ['Aula 01', 'Aula 02', 'Aula 03', 'Aula 04', 'Aula 05', 'Aula 06', 'Aula 07', 'Aula 08', 'Aula 09', 'Noite 1', 'Noite 2', 'Noite 3', 'Noite 4', 'Noite 5'];
-        // Filtrar apenas as reservas do dia selecionado
-        const reservasDoDia = reservas.filter((reserva: any) => reserva.date === this.selectedDate &&
-          reserva.classId === this.salaId);
-        // Reservas do usuário logado
-        const reservasUsuario = reservasDoDia.filter((reserva: any) => reserva.teacherId === userId);
-        const aulasReservadasUsuario = reservasUsuario
-          .map((reserva: any) => reserva.time.split(', '))
-          .flat();
+    this.authService
+      .getCurrentUser()
+      .pipe(
+        take(1),
+        switchMap((user) => {
+          if (!user) {
+            return EMPTY;
+          }
+          return this.apiService
+            .getReservationsByDate(this.selectedDate, this.salaId)
+            .pipe(map((reservas) => ({ reservas, userId: user.id })));
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: ({ reservas, userId }) => {
+          const reservasDoDia = reservas.filter(
+            (reserva: Reservation) =>
+              reserva.date === this.selectedDate && reserva.classId === this.salaId
+          );
 
-        this.aulasReservadasUsuario = aulasReservadasUsuario; // Salvar no estado da classe
+          const aulasReservadasUsuario = reservasDoDia
+            .filter((reserva) => reserva.teacherId === userId)
+            .flatMap((reserva) => parseTimeSlots(reserva.time));
 
-        // Reservas de outros usuários
-        const reservasOutros = reservasDoDia.filter((reserva: any) => reserva.teacherId !== userId);
-        const aulasReservadasOutros = reservasOutros
-          .map((reserva: any) => reserva.time.split(', '))
-          .flat();
+          const aulasReservadasOutros = reservasDoDia
+            .filter((reserva) => reserva.teacherId !== userId)
+            .flatMap((reserva) => parseTimeSlots(reserva.time));
 
-        // Filtrar as aulas disponíveis removendo as já reservadas para o dia selecionado
-        this.aulasDisponiveis = aulasTotais.filter(aula =>
-          !aulasReservadasOutros.includes(aula) &&
-          !aulasReservadasUsuario.includes(aula)
-        );
+          this.aulasReservadasUsuario = aulasReservadasUsuario;
+          this.aulasDisponiveis = AULAS_DISPONIVEIS.filter(
+            (aula) =>
+              !aulasReservadasOutros.includes(aula) && !aulasReservadasUsuario.includes(aula)
+          );
 
-        // Criar uma estrutura para exibir as aulas do usuário em verde
-        this.aulasExibidas = this.aulasDisponiveis.map(aula => ({
-          nome: aula,
-          reservada: aulasReservadasUsuario.includes(aula), // True se for uma reserva do usuário
-        }));
-      },
-      (error) => console.error('Erro ao buscar reservas:', error)
-    );
+          this.aulasExibidas = this.aulasDisponiveis.map((aula) => ({
+            nome: aula,
+            reservada: aulasReservadasUsuario.includes(aula),
+          }));
+        },
+        error: () => {
+          void this.notificationService.showToast(
+            'Erro ao consultar horários disponíveis para esta data.',
+            'danger'
+          );
+        },
+      });
   }
 
-  cancelarAulasSelecionadas() {
+  async cancelarAulasSelecionadas() {
     if (!this.selectedDate || !this.salaId || this.aulasSelecionadasParaCancelar.length === 0) {
-      console.error('Data, sala ou aulas selecionadas inválidas.');
+      await this.notificationService.showToast(
+        'Selecione ao menos um horário para cancelar.',
+        'warning'
+      );
       return;
     }
 
-    this.authService.getCurrentUser().pipe(
-      switchMap(user => {
-        if (!user) {
-          return EMPTY;
-        }
-        const userId = user.id;
-        return this.apiService.getReservationsByDate(this.selectedDate, this.salaId).pipe(
-          map(reservas => ({ reservas, userId }))
-        );
-      })
-    ).subscribe(
-      ({ reservas, userId }) => {
-        // Filtrar apenas as reservas feitas no dia selecionado
-        const reservasDoDia = reservas.filter((reserva: any) => reserva.date === this.selectedDate);
+    const confirmed = await this.notificationService.confirm({
+      header: 'Cancelar reserva',
+      message: `Deseja cancelar os horários selecionados (${this.aulasSelecionadasParaCancelar.join(', ')})?`,
+      confirmText: 'Cancelar horários',
+      destructive: true,
+    });
 
-        if (reservasDoDia.length === 0) {
-          console.error('Nenhuma reserva encontrada para este dia.');
-          return;
-        }
+    if (!confirmed) {
+      return;
+    }
 
-        // Filtrar as reservas feitas pelo usuário logado
-        const reservasUsuario = reservasDoDia.filter((reserva: any) => reserva.teacherId === userId);
-
-        if (reservasUsuario.length === 0) {
-          console.error('Nenhuma reserva do usuário encontrada.');
-          return;
-        }
-
-        // Para cada reserva do usuário, remover as aulas selecionadas
-        reservasUsuario.forEach((reservaUsuario) => {
-          const novasAulas = reservaUsuario.time.split(', ').filter((aula: string) =>
-            !this.aulasSelecionadasParaCancelar.includes(aula)
+    this.authService
+      .getCurrentUser()
+      .pipe(
+        take(1),
+        switchMap((user) => {
+          if (!user) {
+            return EMPTY;
+          }
+          return this.apiService
+            .getReservationsByDate(this.selectedDate, this.salaId)
+            .pipe(map((reservas) => ({ reservas, userId: user.id })));
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: ({ reservas, userId }) => {
+          const reservasUsuario = reservas.filter(
+            (reserva) => reserva.date === this.selectedDate && reserva.teacherId === userId
           );
 
-          if (novasAulas.length > 0) {
-            // Atualiza a reserva no banco de dados
-            this.apiService.updateReservation(reservaUsuario.id, { time: novasAulas.join(', ') }).subscribe(
-              () => {
-                this.resetForm(); // Resetar formulário em vez de atualizar a exibição manualmente
-              },
-              (error) => console.error('Erro ao atualizar reserva:', error)
+          if (!reservasUsuario.length) {
+            void this.notificationService.showToast(
+              'Nenhuma reserva do usuário foi encontrada para este dia.',
+              'warning'
             );
-          } else {
-            // Se todas as aulas foram removidas, excluir a reserva
-            this.apiService.deleteReservation(reservaUsuario.id).subscribe(
-              () => {
-                this.resetForm(); // Resetar formulário em vez de atualizar a exibição manualmente
-              },
-              (error) => console.error('Erro ao excluir reserva:', error)
-            );
+            return;
           }
-        });
-      },
-      (error) => console.error('Erro ao buscar reservas:', error)
-    );
+
+          const operations = reservasUsuario
+            .map((reservaUsuario) => {
+              const slots = parseTimeSlots(reservaUsuario.time);
+              const novasAulas = slots.filter(
+                (aula) => !this.aulasSelecionadasParaCancelar.includes(aula)
+              );
+
+              if (novasAulas.length === slots.length) {
+                return null;
+              }
+
+              if (novasAulas.length > 0) {
+                return this.apiService.updateReservation(reservaUsuario.id, {
+                  time: novasAulas.join(', '),
+                });
+              }
+
+              return this.apiService.deleteReservation(reservaUsuario.id);
+            })
+            .filter((op): op is NonNullable<typeof op> => op !== null);
+
+          if (!operations.length) {
+            return;
+          }
+
+          forkJoin(operations)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: async () => {
+                await this.notificationService.showToast(
+                  'Reserva atualizada/cancelada com sucesso!',
+                  'success'
+                );
+                this.resetForm();
+              },
+              error: async (err) => {
+                const msg = err?.error?.message || 'Erro ao cancelar reserva.';
+                await this.notificationService.showToast(msg, 'danger');
+              },
+            });
+        },
+        error: async () => {
+          await this.notificationService.showToast('Erro ao buscar reservas.', 'danger');
+        },
+      });
   }
 
   abrirOpcoesAulas() {
-
-    this.exibirAulas = true; // Mostra as opções de aula
+    this.exibirAulas = true;
     this.exibirAulasReservadas = false;
     this.aulasSelecionadasParaCancelar = [];
     this.scrollToSection(() => this.bookingPanel);
@@ -287,47 +317,45 @@ export class CalendarioPage implements OnInit {
   }
 
   agendar() {
-    // Obtém a data e hora no fuso horário de São Paulo
-    const createdAt = getSaoPauloTimestamp();
-
     const reserva = {
       classId: this.salaId,
       date: this.selectedDate,
       time: this.aulasSelecionadas.join(', '),
-      subject: this.componenteCurricular,
+      subject: this.componenteCurricular.trim(),
       classYear: this.anoTurma,
-      objective: this.objetivo,
-      createdAt: createdAt, // Adiciona a data formatada
+      objective: this.objetivo.trim(),
+      createdAt: getSaoPauloTimestamp(),
     };
 
-    // Enviar para o backend
-    this.apiService.createReservation(reserva).subscribe(
-      (response) => {
-        alert('Reserva realizada com sucesso!');
-        // Chamar a função para limpar o formulário
-        this.resetForm();
-      },
-      (error) => {
-        console.error('Erro ao realizar a reserva:', error);
-        alert('Erro ao realizar a reserva. Tente novamente.');
-      }
-    );
+    this.apiService
+      .createReservation(reserva)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: async () => {
+          await this.notificationService.showToast('Reserva realizada com sucesso!', 'success');
+          this.resetForm();
+        },
+        error: async (error) => {
+          const msg =
+            error?.error?.message ||
+            error?.error?.error ||
+            'Erro ao realizar a reserva. Tente novamente.';
+          await this.notificationService.showToast(msg, 'danger');
+        },
+      });
   }
 
   voltar() {
-    this.location.back(); // Volta para a página anterior
+    this.location.back();
   }
 
-  // Função para resetar os dados da página
   resetForm() {
-    this.selectedDate = ''; // Limpar data selecionada
-    this.exibirAulas = false; // Ocultar as aulas
-    this.aulasSelecionadas = []; // Limpar seleção de aulas
-    this.componenteCurricular = ''; // Limpar componente curricular
-    this.anoTurma = ''; // Limpar ano/turma
-    this.objetivo = ''; // Limpar objetivo
-
-    // Resetando os estados específicos do cancelamento
+    this.selectedDate = '';
+    this.exibirAulas = false;
+    this.aulasSelecionadas = [];
+    this.componenteCurricular = '';
+    this.anoTurma = '';
+    this.objetivo = '';
     this.exibirAulasReservadas = false;
     this.aulasReservadasUsuario = [];
     this.aulasSelecionadasParaCancelar = [];
@@ -335,22 +363,16 @@ export class CalendarioPage implements OnInit {
 
   async scrollToInput() {
     if (!this.componenteCurricularInput?.nativeElement) {
-      console.error('Input não encontrado!'); //
       return;
     }
-    // Aguardar um pequeno delay para garantir que o teclado está visível
+
     setTimeout(async () => {
       const inputElement = this.componenteCurricularInput.nativeElement;
       const scrollEl = await this.ionContent.getScrollElement();
-
-      // Cálculo da posição (ajustado para evitar valores negativos)
       const inputRect = inputElement.getBoundingClientRect();
-      const scrollTop = scrollEl.scrollTop;
-      const inputPosition = inputRect.top + scrollTop;
-
-      // Scroll para posição centralizada
+      const inputPosition = inputRect.top + scrollEl.scrollTop;
       this.ionContent.scrollToPoint(0, inputPosition - 150, 300);
-    }, 300); // Delay para sincronizar com a abertura do teclado
+    }, 300);
   }
 
   private scrollToSection(getElement: () => ElementRef<HTMLElement> | undefined) {
@@ -363,11 +385,7 @@ export class CalendarioPage implements OnInit {
       const scrollElement = await this.ionContent.getScrollElement();
       const targetRect = target.getBoundingClientRect();
       const targetPosition = targetRect.top + scrollElement.scrollTop;
-
       this.ionContent.scrollToPoint(0, Math.max(targetPosition - 96, 0), 400);
     }, 250);
   }
 }
-
-
-

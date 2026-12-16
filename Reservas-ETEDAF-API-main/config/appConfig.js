@@ -24,10 +24,11 @@ const refreshTokenTtlMs = durationToMs(refreshTokenExpiresIn, 15 * 24 * 60 * 60 
 const androidMinimumSupportedVersion = process.env.ANDROID_MINIMUM_SUPPORTED_VERSION || '2.2';
 const androidLatestVersion = process.env.ANDROID_LATEST_VERSION || androidMinimumSupportedVersion;
 const androidStoreUrl =
-  process.env.ANDROID_STORE_URL || 'https://play.google.com/store/apps/details?id=br.com.etedaf.reservas';
+  process.env.ANDROID_STORE_URL ||
+  'https://play.google.com/store/apps/details?id=br.com.etedaf.reservas';
 const androidUpdateMessage =
-  process.env.ANDROID_UPDATE_MESSAGE
-  || 'Uma nova versão do aplicativo está disponível. Atualize para continuar usando o sistema.';
+  process.env.ANDROID_UPDATE_MESSAGE ||
+  'Uma nova versão do aplicativo está disponível. Atualize para continuar usando o sistema.';
 
 function durationToMs(duration, fallbackMs) {
   if (!duration || typeof duration !== 'string') {

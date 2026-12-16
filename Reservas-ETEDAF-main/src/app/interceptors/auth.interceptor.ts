@@ -17,13 +17,14 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return next.handle(modifiedReq).pipe(
       catchError((error) => {
-        const isAuthRequest = req.url.includes('/auth/login')
-          || req.url.includes('/auth/register')
-          || req.url.includes('/auth/forgot-password')
-          || req.url.includes('/auth/reset-password')
-          || req.url.includes('/auth/me')
-          || req.url.includes('/auth/refresh')
-          || req.url.includes('/auth/refresh-token');
+        const isAuthRequest =
+          req.url.includes('/auth/login') ||
+          req.url.includes('/auth/register') ||
+          req.url.includes('/auth/forgot-password') ||
+          req.url.includes('/auth/reset-password') ||
+          req.url.includes('/auth/me') ||
+          req.url.includes('/auth/refresh') ||
+          req.url.includes('/auth/refresh-token');
 
         if (error.status === 401 && !isAuthRequest && !req.headers.has('X-Session-Retry')) {
           const authService = this.injector.get(AuthService);
@@ -31,11 +32,13 @@ export class AuthInterceptor implements HttpInterceptor {
           return authService.refreshSession().pipe(
             switchMap((user) => {
               if (user) {
-                return next.handle(modifiedReq.clone({
-                  setHeaders: {
-                    'X-Session-Retry': 'true',
-                  },
-                }));
+                return next.handle(
+                  modifiedReq.clone({
+                    setHeaders: {
+                      'X-Session-Retry': 'true',
+                    },
+                  })
+                );
               }
 
               authService.handleUnauthorized();

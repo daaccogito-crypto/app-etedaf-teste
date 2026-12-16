@@ -15,9 +15,7 @@ describe('ReservaSalaPage', () => {
     await TestBed.configureTestingModule({
       declarations: [ReservaSalaPage],
       imports: [IonicModule.forRoot(), RouterTestingModule],
-      providers: [
-        { provide: ApiService, useValue: { getSalas: () => of([]) } },
-      ],
+      providers: [{ provide: ApiService, useValue: { getSalas: () => of([]) } }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

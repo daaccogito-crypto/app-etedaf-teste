@@ -1,21 +1,85 @@
-const db = require('../config/dbTurso'); // Configuração do banco de dados
+const salaRepository = require('../repositories/salaRepository');
+const reservationRepository = require('../repositories/reservationRepository');
 
 const getClasses = async (req, res) => {
   try {
-    const result = await db.execute(
-      'SELECT id, name FROM classes'
-    );
-
-    if (!result || !result.rows) {
-      console.error('Consulta retornou um valor inválido:', result);
-      return res.status(500).json({ error: 'Erro ao buscar dados no banco' });
-    }
-
-    res.status(200).json(result.rows); // Retorna as linhas da query
-  } catch (error) {
-    console.error('Erro ao buscar salas:', error.message);
-    res.status(500).json({ error: error.message });
+    const rows = await salaRepository.findAll();
+    return res.status(200).json(rows);
+  } catch {
+    return res.status(500).json({ error: 'Erro ao buscar salas.' });
   }
 };
 
-exports.getClasses = getClasses;
+const createClass = async (req, res) => {
+  const { name } = req.body;
+
+  try {
+    const result = await salaRepository.create(name);
+    if (!result.rowsAffected) {
+      return res.status(500).json({ error: 'Erro ao cadastrar sala.' });
+    }
+
+    return res.status(201).json({ message: 'Sala cadastrada com sucesso!' });
+  } catch {
+    return res.status(500).json({ error: 'Erro ao cadastrar sala.' });
+  }
+};
+
+const updateClass = async (req, res) => {
+  const id = Number(req.params.id);
+  const { name } = req.body;
+
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: 'ID inválido.' });
+  }
+
+  try {
+    const result = await salaRepository.updateName(id, name);
+    if (!result.rowsAffected) {
+      return res.status(404).json({ error: 'Sala não encontrada.' });
+    }
+
+    return res.status(200).json({ message: 'Sala atualizada com sucesso!' });
+  } catch {
+    return res.status(500).json({ error: 'Erro ao atualizar sala.' });
+  }
+};
+
+const deleteClass = async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: 'ID inválido.' });
+  }
+
+  try {
+    const existing = await salaRepository.findById(id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Sala não encontrada.' });
+    }
+
+    const reservationsCount = await reservationRepository.countByClassId(id);
+    if (reservationsCount > 0) {
+      return res.status(409).json({
+        error: 'Não é possível excluir uma sala que possui reservas vinculadas.',
+        message: 'Não é possível excluir uma sala que possui reservas vinculadas.',
+      });
+    }
+
+    const result = await salaRepository.deleteById(id);
+    if (!result.rowsAffected) {
+      return res.status(404).json({ error: 'Sala não encontrada.' });
+    }
+
+    return res.status(200).json({ message: 'Sala excluída com sucesso!' });
+  } catch {
+    return res.status(500).json({ error: 'Erro ao excluir sala.' });
+  }
+};
+
+module.exports = {
+  createClass,
+  deleteClass,
+  getClasses,
+  updateClass,
+};

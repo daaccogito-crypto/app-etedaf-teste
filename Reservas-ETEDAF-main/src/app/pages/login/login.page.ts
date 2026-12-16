@@ -8,16 +8,14 @@ import { ForgotPasswordModalComponent } from 'src/app/components/forgot-password
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
 })
-
 export class LoginPage {
-
   constructor(private modalCtrl: ModalController) {}
 
   // Abre o modal de Cadastro
   async openRegisterModal() {
     const modal = await this.modalCtrl.create({
       component: RegisterFormComponent,
-      cssClass: 'custom-modal'
+      cssClass: 'custom-modal',
     });
     await modal.present();
   }
@@ -26,7 +24,7 @@ export class LoginPage {
   async openForgotPasswordModal() {
     const modal = await this.modalCtrl.create({
       component: ForgotPasswordModalComponent,
-      cssClass: 'custom-modal'
+      cssClass: 'custom-modal',
     });
     await modal.present();
   }

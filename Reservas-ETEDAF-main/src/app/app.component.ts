@@ -7,11 +7,9 @@ import { AppUpdateService } from './services/app-update.service';
   styleUrls: ['app.component.scss'],
 })
 export class AppComponent implements OnInit {
-  constructor(private appUpdateService: AppUpdateService) {
-  }
+  constructor(private appUpdateService: AppUpdateService) {}
 
   async ngOnInit(): Promise<void> {
     await this.appUpdateService.initialize();
   }
 }
-

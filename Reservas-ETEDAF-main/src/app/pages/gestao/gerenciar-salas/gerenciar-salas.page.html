@@ -1,0 +1,70 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" (click)="voltar()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Gerenciar Salas</ion-title>
+    <app-logout-button slot="end"></app-logout-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-shell">
+    <section class="page-hero">
+      <p class="eyebrow">Administração</p>
+      <h1>Salas e Laboratórios</h1>
+      <p>Cadastre novos espaços, renomeie ambientes existentes ou remova salas sem reservas.</p>
+    </section>
+
+    <div class="surface-panel ion-padding ion-margin-bottom">
+      <ion-item>
+        <ion-label position="floating">Nova sala ou laboratório</ion-label>
+        <ion-input
+          [(ngModel)]="novaSalaNome"
+          placeholder="Ex.: Laboratório de Informática 2"
+        ></ion-input>
+      </ion-item>
+      <ion-button
+        class="ion-margin-top"
+        expand="block"
+        [disabled]="isSaving || novaSalaNome.trim().length < 2"
+        (click)="criarSala()"
+      >
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+        Cadastrar Sala
+      </ion-button>
+    </div>
+
+    <div *ngIf="isLoading" class="empty-state surface-panel">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Carregando salas...</p>
+    </div>
+
+    <div *ngIf="!isLoading && errorMessage" class="empty-state surface-panel">
+      <p>{{ errorMessage }}</p>
+      <ion-button size="small" (click)="carregarSalas()">Tentar novamente</ion-button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage">
+      <div class="salas-list" *ngIf="salas.length > 0; else emptySalas">
+        <article class="sala-card surface-panel" *ngFor="let sala of salas">
+          <h2>{{ sala.name }}</h2>
+          <div class="actions">
+            <ion-button size="small" fill="outline" (click)="renomearSala(sala)"
+              >Renomear</ion-button
+            >
+            <ion-button size="small" color="danger" fill="outline" (click)="excluirSala(sala)"
+              >Excluir</ion-button
+            >
+          </div>
+        </article>
+      </div>
+
+      <ng-template #emptySalas>
+        <div class="empty-state surface-panel">
+          <p>Nenhuma sala cadastrada.</p>
+        </div>
+      </ng-template>
+    </ng-container>
+  </div>
+</ion-content>

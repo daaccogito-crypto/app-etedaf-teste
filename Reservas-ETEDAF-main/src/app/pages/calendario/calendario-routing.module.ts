@@ -6,8 +6,8 @@ import { CalendarioPage } from './calendario.page';
 const routes: Routes = [
   {
     path: '',
-    component: CalendarioPage
-  }
+    component: CalendarioPage,
+  },
 ];
 
 @NgModule({

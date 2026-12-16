@@ -13,4 +13,3 @@ export class GestaoPage {
     this.location.back(); // Volta para a página anterior
   }
 }
-

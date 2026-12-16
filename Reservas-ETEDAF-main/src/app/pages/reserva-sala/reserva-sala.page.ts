@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { ApiService } from '../../services/api.service';
 import { Router } from '@angular/router';
 import { Location } from '@angular/common';
+import { finalize } from 'rxjs/operators';
+import { ApiService } from '../../services/api.service';
+import { NotificationService } from '../../services/notification.service';
+import { Sala } from '../../models/sala.model';
 
 @Component({
   selector: 'app-reserva-sala',
@@ -9,37 +12,43 @@ import { Location } from '@angular/common';
   styleUrls: ['./reserva-sala.page.scss'],
 })
 export class ReservaSalaPage implements OnInit {
-  salas: any[] = []; // Lista de salas
-  carregando = true; // Controle do carregamento
+  salas: Sala[] = [];
+  carregando = true;
 
-  constructor(private apiService: ApiService, private router: Router, private location: Location) {}
+  constructor(
+    private apiService: ApiService,
+    private router: Router,
+    private location: Location,
+    private notificationService: NotificationService
+  ) {}
 
-  ngOnInit() { // Log inicial
+  ngOnInit() {
     this.carregarSalas();
   }
 
-  // Carrega a lista de salas do back-end
   carregarSalas() {
-    this.apiService.getSalas().subscribe(
-      (data) => {// Log para depuração
-        this.salas = data;
-        this.carregando = false; // Finaliza o carregamento
-      },
-      (error) => {
-        console.error('Erro ao buscar salas:', error);
-        this.carregando = false; // Finaliza o carregamento mesmo com erro
-      }
-    );
+    this.carregando = true;
+    this.apiService
+      .getSalas()
+      .pipe(finalize(() => (this.carregando = false)))
+      .subscribe({
+        next: (data) => {
+          this.salas = data;
+        },
+        error: () => {
+          void this.notificationService.showToast(
+            'Erro ao buscar salas. O servidor pode estar iniciando, tente novamente.',
+            'danger'
+          );
+        },
+      });
   }
 
-  // Navega para o calendário da sala escolhida
   selecionarSala(id: number, nome: string) {
     this.router.navigateByUrl(`/home/reserva-sala/${id}/calendario`, { state: { nome } });
   }
 
   voltar() {
-    this.location.back(); // Volta para a página anterior
+    this.location.back();
   }
 }
-
-

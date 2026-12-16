@@ -16,24 +16,38 @@
       <p>Aprove ou rejeite novas solicitações de acesso com rapidez e clareza.</p>
     </section>
 
-    <div class="pending-list" *ngIf="pendingUsers.length > 0; else emptyPending">
-      <article class="pending-card surface-panel" *ngFor="let user of pendingUsers">
-        <div>
-          <h2>{{ user.name }}</h2>
-          <p>{{ user.email }}</p>
-        </div>
-
-        <div class="actions">
-          <ion-button color="success" (click)="approveUser(user.id)">Aprovar</ion-button>
-          <ion-button color="danger" fill="outline" (click)="rejectUser(user.id)">Rejeitar</ion-button>
-        </div>
-      </article>
+    <div *ngIf="isLoading" class="empty-state surface-panel">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Carregando solicitações...</p>
     </div>
 
-    <ng-template #emptyPending>
-      <div class="empty-state surface-panel">
-        <p>Não há professores pendentes neste momento.</p>
+    <div *ngIf="!isLoading && errorMessage" class="empty-state surface-panel">
+      <p>{{ errorMessage }}</p>
+      <ion-button size="small" (click)="loadPendingUsers()">Tentar novamente</ion-button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage">
+      <div class="pending-list" *ngIf="pendingUsers.length > 0; else emptyPending">
+        <article class="pending-card surface-panel" *ngFor="let user of pendingUsers">
+          <div>
+            <h2>{{ user.name }}</h2>
+            <p>{{ user.email }}</p>
+          </div>
+
+          <div class="actions">
+            <ion-button color="success" (click)="approveUser(user)">Aprovar</ion-button>
+            <ion-button color="danger" fill="outline" (click)="rejectUser(user)"
+              >Rejeitar</ion-button
+            >
+          </div>
+        </article>
       </div>
-    </ng-template>
+
+      <ng-template #emptyPending>
+        <div class="empty-state surface-panel">
+          <p>Não há professores pendentes neste momento.</p>
+        </div>
+      </ng-template>
+    </ng-container>
   </div>
 </ion-content>

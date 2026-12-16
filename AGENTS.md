@@ -78,3 +78,20 @@ Recomendações de arquitetura e segurança para evolução futura ou reaproveit
 * **Proteção contra enumeração de contas:** Manter respostas genéricas e consistentes em fluxos como recuperação de senha para não revelar quais e-mails estão cadastrados.
 * **Domínio de e-mail autenticado:** Configurar registros DNS (`SPF`, `DKIM` e `DMARC`) no provedor de e-mail transacional antes de publicar em produção.
 * **Cobertura de testes de ponta a ponta:** Garantir testes automatizados cobrindo autenticação, autorização por papel, detecção de conflito de reservas, acessibilidade e fluxos críticos de recuperação de senha.
+
+---
+
+## 8. Atividades Futuras Dependentes de Alteração no Banco Turso
+
+As melhorias abaixo exigem migração ou alteração estrutural no banco de dados **Turso** e devem ser planejadas e aplicadas com janela de manutenção e backup prévio:
+
+* **Normalização atômica de horários (`reservation_slots`):** Criar tabela filha `reservation_slots (reservation_id, class_id, date, slot)` com constraint `UNIQUE(class_id, date, slot)` para eliminar de forma definitiva qualquer condição de corrida (*race condition*) na criação/edição simultânea de reservas.
+* **Criação de índices de performance no Turso:**
+  * `CREATE INDEX IF NOT EXISTS idx_reservations_class_date ON class_reservations(classId, date);`
+  * `CREATE INDEX IF NOT EXISTS idx_reservations_teacher ON class_reservations(teacherId);`
+  * `CREATE INDEX IF NOT EXISTS idx_refresh_tokens_token ON refresh_tokens(token);`
+  * `CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires ON refresh_tokens(expires_at);`
+  * `CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email);`
+* **Status/Manutenção de salas em `classes`:** Adicionar coluna `active INTEGER NOT NULL DEFAULT 1` (e opcionalmente `description` / `capacity`) na tabela `classes` para permitir colocar salas em manutenção sem excluí-las.
+* **Trilha de auditoria em reservas (`class_reservations`):** Adicionar colunas `updated_at`, `updated_by` e tabela de histórico/cancelamento (`cancelled_at`, `cancelled_by`) para rastreabilidade administrativa.
+* **Migrações versionadas automatizadas:** Adotar execução automatizada de scripts SQL incrementais a partir de `Reservas-ETEDAF-API-main/db/schema.sql` em pipeline dedicado de banco de dados.

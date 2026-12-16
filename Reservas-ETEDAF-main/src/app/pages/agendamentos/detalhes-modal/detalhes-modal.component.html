@@ -14,10 +14,16 @@
 
 <ion-content>
   <ion-list lines="none">
-    <ion-item *ngFor="let linha of resultados" [color]="linha.professor === 'Disponível' ? 'success' : 'danger'" class="item-reserva">
+    <ion-item
+      *ngFor="let linha of resultados"
+      [color]="linha.professor === 'Disponível' ? 'success' : 'danger'"
+      class="item-reserva"
+    >
       <ion-avatar slot="start">
         <ion-icon
-          [name]="linha.professor === 'Disponível' ? 'person-circle-outline' : 'finger-print-outline'"
+          [name]="
+            linha.professor === 'Disponível' ? 'person-circle-outline' : 'finger-print-outline'
+          "
           size="large"
         ></ion-icon>
       </ion-avatar>

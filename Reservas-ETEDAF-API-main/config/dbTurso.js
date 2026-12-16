@@ -7,4 +7,3 @@ const dbTurso = createClient({
 });
 
 module.exports = dbTurso;
-

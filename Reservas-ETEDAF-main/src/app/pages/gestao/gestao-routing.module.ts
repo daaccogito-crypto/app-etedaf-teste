@@ -10,12 +10,23 @@ const routes: Routes = [
   },
   {
     path: 'professores-pendentes',
-    loadChildren: () => import('./professores-pendentes/professores-pendentes.module').then(m => m.ProfessoresPendentesPageModule)
+    loadChildren: () =>
+      import('./professores-pendentes/professores-pendentes.module').then(
+        (m) => m.ProfessoresPendentesPageModule
+      ),
   },
   {
     path: 'professores-cadastrados',
-    loadChildren: () => import('./professores-cadastrados/professores-cadastrados.module').then(m => m.ProfessoresCadastradosPageModule)
-  }
+    loadChildren: () =>
+      import('./professores-cadastrados/professores-cadastrados.module').then(
+        (m) => m.ProfessoresCadastradosPageModule
+      ),
+  },
+  {
+    path: 'gerenciar-salas',
+    loadChildren: () =>
+      import('./gerenciar-salas/gerenciar-salas.module').then((m) => m.GerenciarSalasPageModule),
+  },
 ];
 
 @NgModule({

@@ -13,10 +13,7 @@ function createPasswordFingerprint(passwordHash, secret) {
     return null;
   }
 
-  return crypto
-    .createHash('sha256')
-    .update(`${passwordHash}:${secret}`)
-    .digest('hex');
+  return crypto.createHash('sha256').update(`${passwordHash}:${secret}`).digest('hex');
 }
 
 module.exports = {

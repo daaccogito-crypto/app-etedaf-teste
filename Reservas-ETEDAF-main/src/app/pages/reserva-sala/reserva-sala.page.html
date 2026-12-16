@@ -17,7 +17,12 @@
     </section>
 
     <div *ngIf="salas.length > 0; else loading" class="room-list">
-      <button type="button" class="room-card surface-panel" *ngFor="let sala of salas" (click)="selecionarSala(sala.id, sala.name)">
+      <button
+        type="button"
+        class="room-card surface-panel"
+        *ngFor="let sala of salas"
+        (click)="selecionarSala(sala.id, sala.name)"
+      >
         <div>
           <p class="room-eyebrow">Espaço disponível</p>
           <h2>{{ sala.name }}</h2>

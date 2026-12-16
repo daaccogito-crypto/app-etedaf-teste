@@ -10,13 +10,7 @@ import { ReservaSalaPage } from './reserva-sala.page';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    ReservaSalaPageRoutingModule,
-    SharedModule
-  ],
-  declarations: [ReservaSalaPage]
+  imports: [CommonModule, FormsModule, IonicModule, ReservaSalaPageRoutingModule, SharedModule],
+  declarations: [ReservaSalaPage],
 })
 export class ReservaSalaPageModule {}

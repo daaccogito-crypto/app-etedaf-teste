@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
+const compression = require('compression');
+const pinoHttp = require('pino-http');
 
 require('dotenv').config();
 
@@ -9,17 +11,28 @@ const authRoutes = require('./routes/authRoutes');
 const classReservationsRoutes = require('./routes/class_reservationsRoutes');
 const salasRoutes = require('./routes/salasRoutes');
 const userRoutes = require('./routes/userRoutes');
-const { getAllowedOrigins, getAndroidAppPolicy, isProduction, port } = require('./config/appConfig');
+const { getAllowedOrigins, getAndroidAppPolicy, port } = require('./config/appConfig');
+const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
+const logger = require('./utils/logger');
 
 const app = express();
 const allowedOrigins = getAllowedOrigins();
 
+app.set('trust proxy', 1);
+
 app.use(
   helmet({
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+      },
+    },
   })
 );
 
+app.use(compression());
+app.use(pinoHttp({ logger }));
 app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
 
@@ -67,23 +80,12 @@ app.get('/api/app/bootstrap', (req, res) => {
   });
 });
 
-app.use((req, res) => {
-  res.status(404).json({ error: 'Rota não encontrada' });
-});
-
-app.use((err, req, res, next) => {
-  if (!isProduction) {
-    console.error('Erro geral no servidor:', err.message);
-  }
-
-  res.status(500).json({ error: 'Erro interno no servidor' });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 if (require.main === module) {
   app.listen(port, () => {
-    if (!isProduction) {
-      console.log(`Servidor rodando na porta ${port}`);
-    }
+    logger.info({ port }, 'Servidor rodando');
   });
 }
 

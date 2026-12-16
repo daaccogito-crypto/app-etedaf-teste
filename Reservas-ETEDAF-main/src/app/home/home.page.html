@@ -10,11 +10,18 @@
     <section class="page-hero">
       <p class="eyebrow">Painel principal</p>
       <h1>Central de reservas da ETEDAF</h1>
-      <p>Escolha uma área para reservar laboratórios, acompanhar agendamentos ou acessar a gestão administrativa.</p>
+      <p>
+        Escolha uma área para reservar laboratórios, acompanhar agendamentos ou acessar a gestão
+        administrativa.
+      </p>
     </section>
 
     <div class="feature-grid">
-      <button type="button" class="feature-card surface-panel" (click)="navigateTo('/reserva-sala')">
+      <button
+        type="button"
+        class="feature-card surface-panel"
+        (click)="navigateTo('/reserva-sala')"
+      >
         <ion-icon name="calendar-clear-outline"></ion-icon>
         <div>
           <h2>Reserva de Sala</h2>
@@ -22,7 +29,23 @@
         </div>
       </button>
 
-      <button type="button" class="feature-card surface-panel" (click)="navigateTo('/agendamentos')">
+      <button
+        type="button"
+        class="feature-card surface-panel"
+        (click)="navigateTo('/minhas-reservas')"
+      >
+        <ion-icon name="bookmark-outline"></ion-icon>
+        <div>
+          <h2>Minhas Reservas</h2>
+          <p>Visualize rapidamente todos os seus horários agendados e cancele com um toque.</p>
+        </div>
+      </button>
+
+      <button
+        type="button"
+        class="feature-card surface-panel"
+        (click)="navigateTo('/agendamentos')"
+      >
         <ion-icon name="reader-outline"></ion-icon>
         <div>
           <h2>Agendamentos Efetuados</h2>
@@ -30,7 +53,12 @@
         </div>
       </button>
 
-      <button type="button" class="feature-card surface-panel" *ngIf="isAdmin" (click)="navigateTo('/gestao')">
+      <button
+        type="button"
+        class="feature-card surface-panel"
+        *ngIf="isAdmin"
+        (click)="navigateTo('/gestao')"
+      >
         <ion-icon name="shield-checkmark-outline"></ion-icon>
         <div>
           <h2>Gestão</h2>

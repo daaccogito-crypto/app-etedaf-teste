@@ -22,7 +22,7 @@ export class ResetPasswordPage implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       this.token = params['token'];
       if (!this.token) {
         this.presentToast('Token inválido ou ausente.', 'danger');
@@ -54,7 +54,7 @@ export class ResetPasswordPage implements OnInit {
         this.isLoading = false;
         console.error(error);
         await this.presentToast('Erro ao redefinir senha. O link pode ter expirado.', 'danger');
-      }
+      },
     });
   }
 
@@ -63,7 +63,7 @@ export class ResetPasswordPage implements OnInit {
       message,
       duration: 3000,
       color,
-      position: 'bottom'
+      position: 'bottom',
     });
     toast.present();
   }

@@ -10,13 +10,7 @@ import { GestaoPage } from './gestao.page';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    GestaoPageRoutingModule,
-    SharedModule
-  ],
-  declarations: [GestaoPage]
+  imports: [CommonModule, FormsModule, IonicModule, GestaoPageRoutingModule, SharedModule],
+  declarations: [GestaoPage],
 })
 export class GestaoPageModule {}

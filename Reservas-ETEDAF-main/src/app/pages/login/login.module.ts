@@ -9,13 +9,7 @@ import { LoginPage } from './login.page';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    LoginPageRoutingModule,
-    SharedModule
-  ],
-  declarations: [LoginPage]
+  imports: [CommonModule, FormsModule, IonicModule, LoginPageRoutingModule, SharedModule],
+  declarations: [LoginPage],
 })
 export class LoginPageModule {}

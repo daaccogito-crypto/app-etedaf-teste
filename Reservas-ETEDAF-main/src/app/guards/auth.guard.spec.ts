@@ -16,10 +16,7 @@ describe('AuthGuard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      providers: [
-        AuthGuard,
-        { provide: AuthService, useValue: authServiceMock },
-      ],
+      providers: [AuthGuard, { provide: AuthService, useValue: authServiceMock }],
     });
 
     guard = TestBed.inject(AuthGuard);

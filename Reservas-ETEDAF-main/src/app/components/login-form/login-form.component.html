@@ -6,7 +6,12 @@
 
   <ion-item class="form-field">
     <ion-label class="labelfont" position="floating">Senha</ion-label>
-    <ion-input type="password" [(ngModel)]="loginData.password" name="password" required></ion-input>
+    <ion-input
+      type="password"
+      [(ngModel)]="loginData.password"
+      name="password"
+      required
+    ></ion-input>
   </ion-item>
 
   <ion-button class="submit-button" [disabled]="isLoading" type="submit" color="primary">
@@ -18,5 +23,7 @@
     <p>{{ errorMessage }}</p>
   </ion-text>
 
-  <p class="forgot-password" *ngIf="isPasswordRecoveryEnabled" (click)="onForgotPassword()">Esqueci minha senha</p>
+  <p class="forgot-password" *ngIf="isPasswordRecoveryEnabled" (click)="onForgotPassword()">
+    Esqueci minha senha
+  </p>
 </form>

@@ -10,7 +10,10 @@ describe('AuthInterceptor', () => {
   let authServiceSpy: jasmine.SpyObj<AuthService>;
 
   beforeEach(() => {
-    authServiceSpy = jasmine.createSpyObj<AuthService>('AuthService', ['handleUnauthorized', 'refreshSession']);
+    authServiceSpy = jasmine.createSpyObj<AuthService>('AuthService', [
+      'handleUnauthorized',
+      'refreshSession',
+    ]);
     authServiceSpy.refreshSession.and.returnValue(of(null));
 
     TestBed.configureTestingModule({
@@ -43,13 +46,15 @@ describe('AuthInterceptor', () => {
   });
 
   it('tries to refresh the session and retries the request after a 401', (done) => {
-    authServiceSpy.refreshSession.and.returnValue(of({
-      id: 1,
-      name: 'Teacher',
-      email: 'teacher@example.com',
-      role: 'teacher',
-      approved: 1,
-    }));
+    authServiceSpy.refreshSession.and.returnValue(
+      of({
+        id: 1,
+        name: 'Teacher',
+        email: 'teacher@example.com',
+        role: 'teacher',
+        approved: 1,
+      })
+    );
 
     let calls = 0;
     const request = new HttpRequest('GET', '/api/protected');

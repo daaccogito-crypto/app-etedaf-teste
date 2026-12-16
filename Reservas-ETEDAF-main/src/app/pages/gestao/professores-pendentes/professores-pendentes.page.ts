@@ -1,41 +1,85 @@
 import { Component, OnInit } from '@angular/core';
-import { UserService } from 'src/app/services/user.service';
 import { Location } from '@angular/common';
+import { finalize } from 'rxjs/operators';
+import { UserService } from 'src/app/services/user.service';
+import { NotificationService } from 'src/app/services/notification.service';
+import { UserSummary } from 'src/app/models/user.model';
 
 @Component({
   selector: 'app-professores-pendentes',
   templateUrl: './professores-pendentes.page.html',
   styleUrls: ['./professores-pendentes.page.scss'],
 })
-
 export class ProfessoresPendentesPage implements OnInit {
-  pendingUsers: any[] = [];
+  pendingUsers: UserSummary[] = [];
+  isLoading = false;
+  errorMessage = '';
 
-  constructor(private userService: UserService, private location: Location) {}
+  constructor(
+    private userService: UserService,
+    private location: Location,
+    private notificationService: NotificationService
+  ) {}
 
   ngOnInit() {
     this.loadPendingUsers();
   }
 
   loadPendingUsers() {
-    this.userService.getPendingUsers().subscribe(users => {
-      this.pendingUsers = users;
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.userService
+      .getPendingUsers()
+      .pipe(finalize(() => (this.isLoading = false)))
+      .subscribe({
+        next: (users) => {
+          this.pendingUsers = users;
+        },
+        error: () => {
+          this.errorMessage = 'Não foi possível carregar as solicitações pendentes.';
+        },
+      });
+  }
+
+  approveUser(user: UserSummary) {
+    this.userService.approveUser(user.id).subscribe({
+      next: async () => {
+        await this.notificationService.showToast(
+          `${user.name} aprovado(a) com sucesso!`,
+          'success'
+        );
+        this.loadPendingUsers();
+      },
+      error: async () => {
+        await this.notificationService.showToast('Erro ao aprovar usuário.', 'danger');
+      },
     });
   }
 
-  approveUser(userId: string) {
-    this.userService.approveUser(userId).subscribe(() => {
-      this.loadPendingUsers();
+  async rejectUser(user: UserSummary) {
+    const confirmed = await this.notificationService.confirm({
+      header: 'Rejeitar cadastro',
+      message: `Tem certeza que deseja rejeitar e excluir a solicitação de ${user.name}?`,
+      confirmText: 'Rejeitar',
+      destructive: true,
     });
-  }
 
-  rejectUser(userId: string) {
-    this.userService.rejectUser(userId).subscribe(() => {
-      this.loadPendingUsers();
+    if (!confirmed) {
+      return;
+    }
+
+    this.userService.rejectUser(user.id).subscribe({
+      next: async () => {
+        await this.notificationService.showToast('Solicitação rejeitada.', 'warning');
+        this.loadPendingUsers();
+      },
+      error: async () => {
+        await this.notificationService.showToast('Erro ao rejeitar usuário.', 'danger');
+      },
     });
   }
 
   voltar() {
-    this.location.back(); // Volta para a página anterior
+    this.location.back();
   }
 }

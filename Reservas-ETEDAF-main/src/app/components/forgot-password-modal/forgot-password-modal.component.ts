@@ -38,8 +38,11 @@ export class ForgotPasswordModalComponent {
       error: async (error) => {
         this.isLoading = false;
         console.error(error);
-        await this.presentToast('Erro ao enviar e-mail. Verifique se o endereço está correto.', 'danger');
-      }
+        await this.presentToast(
+          'Erro ao enviar e-mail. Verifique se o endereço está correto.',
+          'danger'
+        );
+      },
     });
   }
 
@@ -48,7 +51,7 @@ export class ForgotPasswordModalComponent {
       message,
       duration: 3000,
       color,
-      position: 'bottom'
+      position: 'bottom',
     });
     toast.present();
   }

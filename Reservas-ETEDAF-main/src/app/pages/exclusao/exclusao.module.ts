@@ -9,12 +9,7 @@ import { ExclusaoPageRoutingModule } from './exclusao-routing.module';
 import { ExclusaoPage } from './exclusao.page';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    ExclusaoPageRoutingModule
-  ],
-  declarations: [ExclusaoPage]
+  imports: [CommonModule, FormsModule, IonicModule, ExclusaoPageRoutingModule],
+  declarations: [ExclusaoPage],
 })
 export class ExclusaoPageModule {}

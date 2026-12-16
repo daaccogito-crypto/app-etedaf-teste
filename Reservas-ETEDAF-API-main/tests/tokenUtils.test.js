@@ -1,7 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { createPasswordFingerprint, generateRefreshToken, hashRefreshToken } = require('../utils/tokenUtils');
+const {
+  createPasswordFingerprint,
+  generateRefreshToken,
+  hashRefreshToken,
+} = require('../utils/tokenUtils');
 
 test('generateRefreshToken returns a long random string', () => {
   const token = generateRefreshToken();

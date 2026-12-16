@@ -8,7 +8,7 @@
 </ion-header>
 
 <ion-content class="register-form">
-  <form (submit)="onSubmit()" [formGroup]="registerForm">
+  <form (ngSubmit)="onSubmit()" [formGroup]="registerForm">
     <ion-item>
       <ion-label position="floating">Nome</ion-label>
       <ion-input type="text" formControlName="name"></ion-input>
@@ -23,9 +23,15 @@
       <ion-label position="floating">Confirmar e-mail</ion-label>
       <ion-input type="email" formControlName="confirmEmail"></ion-input>
     </ion-item>
+    <ion-text
+      color="danger"
+      *ngIf="registerForm.errors?.['emailMismatch'] && registerForm.get('confirmEmail')?.touched"
+    >
+      <p class="ion-padding-horizontal">Os e-mails informados não coincidem.</p>
+    </ion-text>
 
     <ion-item>
-      <ion-label position="floating">Senha</ion-label>
+      <ion-label position="floating">Senha (mínimo 6 caracteres)</ion-label>
       <ion-input type="password" formControlName="password"></ion-input>
     </ion-item>
 
@@ -33,12 +39,18 @@
       <ion-label position="floating">Confirmar senha</ion-label>
       <ion-input type="password" formControlName="confirmPassword"></ion-input>
     </ion-item>
+    <ion-text
+      color="danger"
+      *ngIf="registerForm.errors?.['notSame'] && registerForm.get('confirmPassword')?.touched"
+    >
+      <p class="ion-padding-horizontal">As senhas informadas não coincidem.</p>
+    </ion-text>
 
     <div class="register-buttons">
-      <ion-button type="submit" expand="block" [disabled]="registerForm.invalid">
+      <ion-button type="submit" expand="block" [disabled]="registerForm.invalid || isSubmitting">
+        <ion-spinner *ngIf="isSubmitting" slot="start"></ion-spinner>
         Enviar solicitação
       </ion-button>
     </div>
   </form>
 </ion-content>
-

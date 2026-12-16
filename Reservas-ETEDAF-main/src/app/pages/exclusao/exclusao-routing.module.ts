@@ -6,8 +6,8 @@ import { ExclusaoPage } from './exclusao.page';
 const routes: Routes = [
   {
     path: '',
-    component: ExclusaoPage
-  }
+    component: ExclusaoPage,
+  },
 ];
 
 @NgModule({

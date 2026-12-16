@@ -5,7 +5,6 @@ import { AppComponent } from './app.component';
 import { AppUpdateService } from './services/app-update.service';
 
 describe('AppComponent', () => {
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
@@ -26,5 +25,4 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });
-
 });

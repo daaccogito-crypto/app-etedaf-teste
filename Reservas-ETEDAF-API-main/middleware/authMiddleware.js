@@ -10,9 +10,7 @@ const { createPasswordFingerprint } = require('../utils/tokenUtils');
 async function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
   const tokenFromHeader =
-    authHeader && authHeader.startsWith('Bearer ')
-      ? authHeader.split(' ')[1]
-      : null;
+    authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
   const token = tokenFromHeader || req.cookies?.access_token || null;
 
   if (!token) {

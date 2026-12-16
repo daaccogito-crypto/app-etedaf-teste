@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'integration-secret';
@@ -9,23 +8,28 @@ process.env.JWT_RESET_SECRET = process.env.JWT_RESET_SECRET || 'integration-rese
 process.env.JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m';
 process.env.RESET_TOKEN_EXPIRES_IN = process.env.RESET_TOKEN_EXPIRES_IN || '1h';
 process.env.FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:4200';
-process.env.TURSO_DATABASE_URL = process.env.TURSO_DATABASE_URL || 'libsql://integration-test.turso.io';
+process.env.TURSO_DATABASE_URL =
+  process.env.TURSO_DATABASE_URL || 'libsql://integration-test.turso.io';
 process.env.TURSO_AUTH_TOKEN = process.env.TURSO_AUTH_TOKEN || 'integration-test-token';
-process.env.ANDROID_MINIMUM_SUPPORTED_VERSION = process.env.ANDROID_MINIMUM_SUPPORTED_VERSION || '2.2';
+process.env.ANDROID_MINIMUM_SUPPORTED_VERSION =
+  process.env.ANDROID_MINIMUM_SUPPORTED_VERSION || '2.2';
 process.env.ANDROID_LATEST_VERSION = process.env.ANDROID_LATEST_VERSION || '2.3';
 process.env.ANDROID_STORE_URL =
-  process.env.ANDROID_STORE_URL || 'https://play.google.com/store/apps/details?id=br.com.etedaf.reservas';
+  process.env.ANDROID_STORE_URL ||
+  'https://play.google.com/store/apps/details?id=br.com.etedaf.reservas';
 
 const db = require('../config/dbTurso');
 const app = require('../server');
+const { signPasswordResetToken } = require('../services/tokenService');
 
 const originalExecute = db.execute;
 
 function createDbMock() {
   const state = {
-    nextUserId: 3,
+    nextUserId: 4,
     nextReservationId: 1,
     nextRefreshTokenId: 1,
+    nextClassId: 2,
     users: [
       {
         id: 1,
@@ -41,6 +45,14 @@ function createDbMock() {
         email: 'teacher@example.com',
         password: bcrypt.hashSync('TeacherPass123', 10),
         role: 'teacher',
+        approved: 1,
+      },
+      {
+        id: 3,
+        name: 'Second Admin',
+        email: 'admin2@example.com',
+        password: bcrypt.hashSync('AdminPass123', 10),
+        role: 'admin',
         approved: 1,
       },
     ],
@@ -66,25 +78,30 @@ function createDbMock() {
 
   async function execute(query) {
     const sql = typeof query === 'string' ? query : query.sql;
-    const args = typeof query === 'string' ? [] : (query.args || []);
+    const args = typeof query === 'string' ? [] : query.args || [];
     const normalized = sql.replace(/\s+/g, ' ').trim();
 
-    if (normalized === 'SELECT * FROM users WHERE email = ?') {
+    if (
+      normalized === 'SELECT id, name, email, password, role, approved FROM users WHERE email = ?'
+    ) {
       const user = state.users.find((item) => item.email === args[0]);
       return result(user ? [user] : []);
     }
 
-    if (normalized === 'SELECT id FROM users WHERE email = ?') {
-      const user = state.users.find((item) => item.email === args[0]);
-      return result(user ? [{ id: user.id }] : []);
+    if (normalized === 'SELECT id, name, email, password, role, approved FROM users WHERE id = ?') {
+      const user = state.users.find((item) => item.id === Number(args[0]));
+      return result(user ? [user] : []);
     }
 
-    if (normalized === 'SELECT id, email FROM users WHERE email = ?') {
-      const user = state.users.find((item) => item.email === args[0]);
-      return result(user ? [{ id: user.id, email: user.email }] : []);
+    if (normalized === 'SELECT id, role, approved, password FROM users WHERE id = ?') {
+      const user = state.users.find((item) => item.id === Number(args[0]));
+      return result(user ? [projectUser(user, ['id', 'role', 'approved', 'password'])] : []);
     }
 
-    if (normalized === 'INSERT INTO users (name, email, password, role, approved) VALUES (?, ?, ?, ?, ?)') {
+    if (
+      normalized ===
+      'INSERT INTO users (name, email, password, role, approved) VALUES (?, ?, ?, ?, ?)'
+    ) {
       const user = {
         id: state.nextUserId++,
         name: args[0],
@@ -97,33 +114,23 @@ function createDbMock() {
       return result([], 1);
     }
 
-    if (normalized === 'SELECT id, role, approved, password FROM users WHERE id = ?') {
-      const user = state.users.find((item) => item.id === Number(args[0]));
-      return result(user ? [projectUser(user, ['id', 'role', 'approved', 'password'])] : []);
-    }
-
-    if (normalized === 'SELECT id, name, email, role, approved, password FROM users WHERE id = ?') {
-      const user = state.users.find((item) => item.id === Number(args[0]));
-      return result(user ? [projectUser(user, ['id', 'name', 'email', 'role', 'approved', 'password'])] : []);
-    }
-
-    if (normalized === 'SELECT id, name, email, role, approved FROM users WHERE id = ?') {
-      const user = state.users.find((item) => item.id === Number(args[0]));
-      return result(user ? [projectUser(user, ['id', 'name', 'email', 'role', 'approved'])] : []);
-    }
-
-    if (normalized === 'SELECT id FROM users WHERE id = ?') {
-      const user = state.users.find((item) => item.id === Number(args[0]));
-      return result(user ? [{ id: user.id }] : []);
-    }
-
     if (normalized === 'UPDATE users SET password = ? WHERE id = ?') {
       const user = state.users.find((item) => item.id === Number(args[1]));
-      if (!user) {
-        return result([], 0);
-      }
+      if (!user) return result([], 0);
       user.password = args[0];
       return result([], 1);
+    }
+
+    if (normalized === 'UPDATE users SET approved = ?, role = ? WHERE id = ?') {
+      const user = state.users.find((item) => item.id === Number(args[2]));
+      if (!user) return result([], 0);
+      user.approved = args[0];
+      user.role = args[1];
+      return result([], 1);
+    }
+
+    if (normalized === "DELETE FROM refresh_tokens WHERE expires_at <= datetime('now')") {
+      return result([], 0);
     }
 
     if (normalized === 'DELETE FROM refresh_tokens WHERE user_id = ?') {
@@ -142,7 +149,9 @@ function createDbMock() {
       return result([], 1);
     }
 
-    if (normalized.includes('FROM refresh_tokens WHERE token = ? AND expires_at > datetime(\'now\')')) {
+    if (
+      normalized.includes("FROM refresh_tokens WHERE token = ? AND expires_at > datetime('now')")
+    ) {
       const tokenRow = state.refreshTokens.find((item) => item.token === args[0]);
       return result(tokenRow ? [{ id: tokenRow.id, user_id: tokenRow.user_id }] : []);
     }
@@ -163,9 +172,7 @@ function createDbMock() {
 
     if (normalized === 'UPDATE users SET approved = 1 WHERE id = ?') {
       const user = state.users.find((item) => item.id === Number(args[0]));
-      if (!user) {
-        return result([], 0);
-      }
+      if (!user) return result([], 0);
       user.approved = 1;
       return result([], 1);
     }
@@ -176,23 +183,6 @@ function createDbMock() {
       return result([], before - state.users.length);
     }
 
-    if (normalized.includes('FROM users WHERE approved = 1 ORDER BY name ASC')) {
-      const rows = state.users
-        .filter((item) => item.approved === 1)
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((item) => projectUser(item, ['id', 'name', 'email', 'role', 'approved']));
-      return result(rows);
-    }
-
-    if (normalized === 'UPDATE users SET role = ? WHERE id = ?') {
-      const user = state.users.find((item) => item.id === Number(args[1]));
-      if (!user) {
-        return result([], 0);
-      }
-      user.role = args[0];
-      return result([], 1);
-    }
-
     if (normalized.includes('SELECT id, name FROM users WHERE approved = 1 ORDER BY name ASC')) {
       const rows = state.users
         .filter((item) => item.approved === 1)
@@ -201,19 +191,40 @@ function createDbMock() {
       return result(rows);
     }
 
-    if (normalized === 'SELECT role FROM users WHERE id = ?') {
-      const user = state.users.find((item) => item.id === Number(args[0]));
-      return result(user ? [{ role: user.role }] : []);
+    if (normalized.includes('FROM users WHERE approved = 1 ORDER BY name ASC')) {
+      const rows = state.users
+        .filter((item) => item.approved === 1)
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((item) => projectUser(item, ['id', 'name', 'email', 'role', 'approved']));
+      return result(rows);
     }
 
-    if (normalized.includes('SELECT id, time FROM class_reservations WHERE classId = ? AND date = ?')) {
+    if (
+      normalized === "SELECT COUNT(*) AS total FROM users WHERE role = 'admin' AND approved = 1"
+    ) {
+      const total = state.users.filter((u) => u.role === 'admin' && u.approved === 1).length;
+      return result([{ total }]);
+    }
+
+    if (normalized === 'UPDATE users SET role = ? WHERE id = ?') {
+      const user = state.users.find((item) => item.id === Number(args[1]));
+      if (!user) return result([], 0);
+      user.role = args[0];
+      return result([], 1);
+    }
+
+    if (normalized === 'SELECT id, time FROM class_reservations WHERE classId = ? AND date = ?') {
       const rows = state.reservations
         .filter((item) => item.classId === Number(args[0]) && item.date === args[1])
         .map((item) => ({ id: item.id, time: item.time }));
       return result(rows);
     }
 
-    if (normalized.includes('INSERT INTO class_reservations (classId, date, time, teacherId, subject, classYear, objective, createdAt)')) {
+    if (
+      normalized.includes(
+        'INSERT INTO class_reservations (classId, date, time, teacherId, subject, classYear, objective, createdAt)'
+      )
+    ) {
       const reservation = {
         id: state.nextReservationId++,
         classId: Number(args[0]),
@@ -243,32 +254,85 @@ function createDbMock() {
       return result(reservation ? [reservation] : []);
     }
 
-    if (normalized.includes('FROM class_reservations') && normalized.includes('ORDER BY date ASC, classId ASC, time ASC')) {
-      let rows = [...state.reservations];
-      if (args.length >= 1 && normalized.includes('WHERE date = ?')) {
-        rows = rows.filter((item) => item.date === args[0]);
+    if (normalized === 'SELECT COUNT(*) AS total FROM class_reservations WHERE classId = ?') {
+      const total = state.reservations.filter((r) => r.classId === Number(args[0])).length;
+      return result([{ total }]);
+    }
+
+    if (
+      normalized.includes('FROM class_reservations cr') &&
+      normalized.includes('ORDER BY cr.date ASC, cr.classId ASC, cr.time ASC')
+    ) {
+      let rows = state.reservations.map((r) => ({
+        ...r,
+        teacherName: state.users.find((u) => u.id === r.teacherId)?.name || null,
+        className: state.classes.find((c) => c.id === r.classId)?.name || null,
+      }));
+      let argIdx = 0;
+      if (normalized.includes('cr.date = ?')) {
+        const val = args[argIdx++];
+        rows = rows.filter((item) => item.date === val);
       }
-      if (args.length === 2 && normalized.includes('classId = ?')) {
-        rows = rows.filter((item) => item.classId === Number(args[1]));
+      if (normalized.includes('cr.classId = ?')) {
+        const val = Number(args[argIdx++]);
+        rows = rows.filter((item) => item.classId === val);
       }
-      if (args.length === 1 && normalized.includes('WHERE classId = ?')) {
-        rows = rows.filter((item) => item.classId === Number(args[0]));
+      if (normalized.includes('cr.date >= ? AND cr.date <= ?')) {
+        const start = args[argIdx++];
+        const end = args[argIdx++];
+        rows = rows.filter((item) => item.date >= start && item.date <= end);
+      } else {
+        if (normalized.includes('cr.date >= ?')) {
+          const start = args[argIdx++];
+          rows = rows.filter((item) => item.date >= start);
+        }
+        if (normalized.includes('cr.date <= ?')) {
+          const end = args[argIdx++];
+          rows = rows.filter((item) => item.date <= end);
+        }
       }
-      rows.sort((a, b) => `${a.date}-${a.classId}-${a.time}`.localeCompare(`${b.date}-${b.classId}-${b.time}`));
+      if (normalized.includes('cr.teacherId = ?')) {
+        const val = Number(args[argIdx]);
+        rows = rows.filter((item) => item.teacherId === val);
+      }
+      rows.sort((a, b) =>
+        `${a.date}-${a.classId}-${a.time}`.localeCompare(`${b.date}-${b.classId}-${b.time}`)
+      );
       return result(rows);
     }
 
     if (normalized === 'UPDATE class_reservations SET time = ? WHERE id = ?') {
       const reservation = state.reservations.find((item) => item.id === Number(args[1]));
-      if (!reservation) {
-        return result([], 0);
-      }
+      if (!reservation) return result([], 0);
       reservation.time = args[0];
       return result([], 1);
     }
 
-    if (normalized === 'SELECT id, name FROM classes') {
-      return result(state.classes);
+    if (normalized === 'SELECT id, name FROM classes ORDER BY name ASC') {
+      return result([...state.classes].sort((a, b) => a.name.localeCompare(b.name)));
+    }
+
+    if (normalized === 'SELECT id, name FROM classes WHERE id = ?') {
+      const sala = state.classes.find((c) => c.id === Number(args[0]));
+      return result(sala ? [sala] : []);
+    }
+
+    if (normalized === 'INSERT INTO classes (name) VALUES (?)') {
+      state.classes.push({ id: state.nextClassId++, name: args[0] });
+      return result([], 1);
+    }
+
+    if (normalized === 'UPDATE classes SET name = ? WHERE id = ?') {
+      const sala = state.classes.find((c) => c.id === Number(args[1]));
+      if (!sala) return result([], 0);
+      sala.name = args[0];
+      return result([], 1);
+    }
+
+    if (normalized === 'DELETE FROM classes WHERE id = ?') {
+      const before = state.classes.length;
+      state.classes = state.classes.filter((c) => c.id !== Number(args[0]));
+      return result([], before - state.classes.length);
     }
 
     throw new Error(`Unhandled SQL in integration test: ${normalized}`);
@@ -286,7 +350,9 @@ function createCookieClient(baseUrl) {
       if (cookies.size > 0) {
         headers.set(
           'cookie',
-          Array.from(cookies.entries()).map(([key, value]) => `${key}=${value}`).join('; ')
+          Array.from(cookies.entries())
+            .map(([key, value]) => `${key}=${value}`)
+            .join('; ')
         );
       }
 
@@ -352,9 +418,7 @@ test('app bootstrap reports when an Android version must update', async (t) => {
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
-  const response = await fetch(
-    `${baseUrl}/api/app/bootstrap?platform=android&version=2.1`
-  );
+  const response = await fetch(`${baseUrl}/api/app/bootstrap?platform=android&version=2.1`);
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
@@ -365,7 +429,8 @@ test('app bootstrap reports when an Android version must update', async (t) => {
     updateRequired: true,
     updateAvailable: true,
     storeUrl: 'https://play.google.com/store/apps/details?id=br.com.etedaf.reservas',
-    message: 'Uma nova versão do aplicativo está disponível. Atualize para continuar usando o sistema.',
+    message:
+      'Uma nova versão do aplicativo está disponível. Atualize para continuar usando o sistema.',
   });
 });
 
@@ -422,7 +487,54 @@ test('teacher is blocked from admin routes while admin can approve pending users
   assert.ok(response.body.some((user) => user.email === 'pending@example.com'));
 });
 
-test('reservation ownership is enforced and admins can override', async (t) => {
+test('admin cannot demote self or drop approved admins below two', async (t) => {
+  const dbMock = createDbMock();
+  db.execute = dbMock.execute;
+  const server = app.listen(0);
+  t.after(() => {
+    server.close();
+    db.execute = originalExecute;
+  });
+
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const admin = createCookieClient(baseUrl);
+
+  let response = await admin.request('/api/auth/login', {
+    method: 'POST',
+    json: { email: 'admin@example.com', password: 'AdminPass123' },
+  });
+  assert.equal(response.status, 200);
+
+  // Cannot change own role
+  response = await admin.request('/api/users/change-role/1', {
+    method: 'PUT',
+    json: { role: 'teacher' },
+  });
+  assert.equal(response.status, 403);
+
+  // Only 2 approved admins exist (id 1 and id 3) -> cannot demote id 3
+  response = await admin.request('/api/users/change-role/3', {
+    method: 'PUT',
+    json: { role: 'teacher' },
+  });
+  assert.equal(response.status, 409);
+
+  // Promote teacher (id 2) to admin -> now 3 approved admins exist
+  response = await admin.request('/api/users/change-role/2', {
+    method: 'PUT',
+    json: { role: 'admin' },
+  });
+  assert.equal(response.status, 200);
+
+  // Now demoting id 3 is allowed (leaves 2 approved admins)
+  response = await admin.request('/api/users/change-role/3', {
+    method: 'PUT',
+    json: { role: 'teacher' },
+  });
+  assert.equal(response.status, 200);
+});
+
+test('reservation ownership, update conflict detection, and mine filter work', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
   const server = app.listen(0);
@@ -457,24 +569,21 @@ test('reservation ownership is enforced and admins can override', async (t) => {
   response = await admin.request(`/api/users/approve/${otherPending.id}`, { method: 'PUT' });
   assert.equal(response.status, 200);
 
-  response = await teacher.request('/api/auth/login', {
+  await teacher.request('/api/auth/login', {
     method: 'POST',
     json: { email: 'teacher@example.com', password: 'TeacherPass123' },
   });
-  assert.equal(response.status, 200);
-
-  response = await otherTeacher.request('/api/auth/login', {
+  await otherTeacher.request('/api/auth/login', {
     method: 'POST',
     json: { email: 'other@example.com', password: 'TeacherPass123' },
   });
-  assert.equal(response.status, 200);
 
   response = await teacher.request('/api/class_reservations', {
     method: 'POST',
     json: {
       classId: 1,
       date: '2030-12-30',
-      time: '07:00',
+      time: 'Aula 01',
       subject: 'Matematica',
       classYear: '3A',
       objective: 'Teste de integracao',
@@ -483,14 +592,38 @@ test('reservation ownership is enforced and admins can override', async (t) => {
   });
   assert.equal(response.status, 201);
 
-  response = await teacher.request('/api/class_reservations?date=2030-12-30&classId=1');
+  // Other teacher books Aula 02 on same date/room
+  response = await otherTeacher.request('/api/class_reservations', {
+    method: 'POST',
+    json: {
+      classId: 1,
+      date: '2030-12-30',
+      time: 'Aula 02',
+      subject: 'Fisica',
+      classYear: '3B',
+      objective: 'Laboratorio',
+    },
+  });
+  assert.equal(response.status, 201);
+
+  response = await teacher.request('/api/class_reservations?date=2030-12-30&classId=1&mine=true');
   assert.equal(response.status, 200);
   assert.equal(response.body.length, 1);
+  assert.equal(response.body[0].teacherName, 'Teacher User');
+  assert.equal(response.body[0].className, 'LabMóvel');
   const reservationId = response.body[0].id;
 
+  // Editing to an already booked slot (Aula 02) must fail with 409
+  response = await teacher.request(`/api/class_reservations/${reservationId}`, {
+    method: 'PUT',
+    json: { time: 'Aula 01, Aula 02' },
+  });
+  assert.equal(response.status, 409);
+
+  // Other teacher cannot edit or delete teacher's reservation
   response = await otherTeacher.request(`/api/class_reservations/${reservationId}`, {
     method: 'PUT',
-    json: { time: '08:00' },
+    json: { time: 'Aula 03' },
   });
   assert.equal(response.status, 403);
 
@@ -499,9 +632,10 @@ test('reservation ownership is enforced and admins can override', async (t) => {
   });
   assert.equal(response.status, 403);
 
+  // Admin can update to a free slot and delete
   response = await admin.request(`/api/class_reservations/${reservationId}`, {
     method: 'PUT',
-    json: { time: '08:00' },
+    json: { time: 'Aula 03' },
   });
   assert.equal(response.status, 200);
 
@@ -511,7 +645,7 @@ test('reservation ownership is enforced and admins can override', async (t) => {
   assert.equal(response.status, 200);
 });
 
-test('password reset invalidates the previous authenticated session', async (t) => {
+test('password reset is single-use and invalidates previous authenticated session', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
   const server = app.listen(0);
@@ -532,11 +666,8 @@ test('password reset invalidates the previous authenticated session', async (t) 
   response = await teacher.request('/api/auth/me');
   assert.equal(response.status, 200);
 
-  const resetToken = jwt.sign(
-    { id: 2, type: 'password_reset' },
-    process.env.JWT_RESET_SECRET,
-    { expiresIn: process.env.RESET_TOKEN_EXPIRES_IN }
-  );
+  const teacherUser = dbMock.state.users.find((u) => u.id === 2);
+  const resetToken = signPasswordResetToken(teacherUser);
 
   response = await fetch(`${baseUrl}/api/auth/reset-password`, {
     method: 'POST',
@@ -545,6 +676,15 @@ test('password reset invalidates the previous authenticated session', async (t) 
   });
   assert.equal(response.status, 200);
 
+  // Reusing the exact same reset token must be rejected
+  response = await fetch(`${baseUrl}/api/auth/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: resetToken, newPassword: 'AnotherPass123' }),
+  });
+  assert.equal(response.status, 400);
+
+  // Old session is invalidated
   response = await teacher.request('/api/auth/me');
   assert.equal(response.status, 401);
 
@@ -552,6 +692,50 @@ test('password reset invalidates the previous authenticated session', async (t) 
   response = await freshLogin.request('/api/auth/login', {
     method: 'POST',
     json: { email: 'teacher@example.com', password: 'TeacherPass999' },
+  });
+  assert.equal(response.status, 200);
+});
+
+test('salas endpoints require auth and support admin CRUD with reservation guard', async (t) => {
+  const dbMock = createDbMock();
+  db.execute = dbMock.execute;
+  const server = app.listen(0);
+  t.after(() => {
+    server.close();
+    db.execute = originalExecute;
+  });
+
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const admin = createCookieClient(baseUrl);
+
+  // Unauthenticated request blocked
+  const unauthRes = await fetch(`${baseUrl}/api/salas`);
+  assert.equal(unauthRes.status, 401);
+
+  await admin.request('/api/auth/login', {
+    method: 'POST',
+    json: { email: 'admin@example.com', password: 'AdminPass123' },
+  });
+
+  let response = await admin.request('/api/salas', {
+    method: 'POST',
+    json: { name: 'Lab Informática 2' },
+  });
+  assert.equal(response.status, 201);
+
+  response = await admin.request('/api/salas');
+  assert.equal(response.status, 200);
+  const created = response.body.find((s) => s.name === 'Lab Informática 2');
+  assert.ok(created);
+
+  response = await admin.request(`/api/salas/${created.id}`, {
+    method: 'PUT',
+    json: { name: 'Lab Informática II' },
+  });
+  assert.equal(response.status, 200);
+
+  response = await admin.request(`/api/salas/${created.id}`, {
+    method: 'DELETE',
   });
   assert.equal(response.status, 200);
 });

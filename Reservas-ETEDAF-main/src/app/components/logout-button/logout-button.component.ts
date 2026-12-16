@@ -13,4 +13,3 @@ export class LogoutButtonComponent {
     this.authService.logout();
   }
 }
-

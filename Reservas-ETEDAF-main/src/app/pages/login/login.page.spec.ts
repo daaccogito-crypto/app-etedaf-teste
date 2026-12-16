@@ -13,9 +13,7 @@ describe('LoginPage', () => {
     await TestBed.configureTestingModule({
       declarations: [LoginPage],
       imports: [IonicModule.forRoot(), RouterTestingModule],
-      providers: [
-        { provide: ModalController, useValue: { create: jasmine.createSpy('create') } },
-      ],
+      providers: [{ provide: ModalController, useValue: { create: jasmine.createSpy('create') } }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

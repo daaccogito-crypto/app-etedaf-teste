@@ -12,9 +12,7 @@ describe('LogoutButtonComponent', () => {
     TestBed.configureTestingModule({
       declarations: [LogoutButtonComponent],
       imports: [IonicModule.forRoot()],
-      providers: [
-        { provide: AuthService, useValue: { logout: jasmine.createSpy('logout') } },
-      ],
+      providers: [{ provide: AuthService, useValue: { logout: jasmine.createSpy('logout') } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LogoutButtonComponent);

@@ -72,11 +72,21 @@ h2 {
   text-align: center;
   margin-top: 0.75rem;
 
-  a {
+  .forgot-link {
+    background: transparent;
+    border: 0;
+    padding: 0.25rem 0.5rem;
+    font: inherit;
     color: var(--ion-color-primary);
     text-decoration: none;
     font-weight: 700;
     cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--ion-color-primary);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
   }
 }
 

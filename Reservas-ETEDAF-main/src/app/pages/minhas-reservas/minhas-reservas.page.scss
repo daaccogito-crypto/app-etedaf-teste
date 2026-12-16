@@ -1,0 +1,27 @@
+.reservation-list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.reservation-card {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.reservation-info h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+  color: var(--ion-color-dark);
+}
+
+.reservation-info p {
+  margin: 0.2rem 0;
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+}
+
+.objective {
+  font-style: italic;
+}

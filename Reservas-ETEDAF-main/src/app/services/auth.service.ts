@@ -27,9 +27,10 @@ export class AuthService {
   private sessionResolved = false;
   private refreshRequest$: Observable<AuthUser | null> | null = null;
 
-  constructor(private http: HttpClient, private router: Router) {
-    this.restoreSession().subscribe();
-  }
+  constructor(
+    private http: HttpClient,
+    private router: Router
+  ) {}
 
   private setCurrentUser(user: AuthUser | null) {
     this.currentUser.next(user);
@@ -37,9 +38,9 @@ export class AuthService {
   }
 
   fetchCurrentUser(): Observable<AuthUser> {
-    return this.http.get<AuthUser>(`${this.apiUrl}/auth/me`, { withCredentials: true }).pipe(
-      tap((user) => this.setCurrentUser(user))
-    );
+    return this.http
+      .get<AuthUser>(`${this.apiUrl}/auth/me`, { withCredentials: true })
+      .pipe(tap((user) => this.setCurrentUser(user)));
   }
 
   refreshCurrentUser(): Observable<AuthUser | null> {
@@ -71,22 +72,20 @@ export class AuthService {
       return this.refreshRequest$;
     }
 
-    this.refreshRequest$ = this.http.post<{ message: string }>(
-      `${this.apiUrl}/auth/refresh-token`,
-      {},
-      { withCredentials: true }
-    ).pipe(
-      switchMap(() => this.fetchCurrentUser()),
-      map((user) => user ?? null),
-      catchError(() => {
-        this.setCurrentUser(null);
-        return of(null);
-      }),
-      finalize(() => {
-        this.refreshRequest$ = null;
-      }),
-      shareReplay(1)
-    );
+    this.refreshRequest$ = this.http
+      .post<{ message: string }>(`${this.apiUrl}/auth/refresh-token`, {}, { withCredentials: true })
+      .pipe(
+        switchMap(() => this.fetchCurrentUser()),
+        map((user) => user ?? null),
+        catchError(() => {
+          this.setCurrentUser(null);
+          return of(null);
+        }),
+        finalize(() => {
+          this.refreshRequest$ = null;
+        }),
+        shareReplay(1)
+      );
 
     return this.refreshRequest$;
   }
@@ -100,13 +99,13 @@ export class AuthService {
   }
 
   login(email: string, password: string): Observable<AuthUser> {
-    return this.http.post<LoginResponse>(
-      `${this.apiUrl}/auth/login`,
-      { email, password },
-      { withCredentials: true }
-    ).pipe(
-      switchMap(() => this.fetchCurrentUser())
-    );
+    return this.http
+      .post<LoginResponse>(
+        `${this.apiUrl}/auth/login`,
+        { email, password },
+        { withCredentials: true }
+      )
+      .pipe(switchMap(() => this.fetchCurrentUser()));
   }
 
   register(data: any): Observable<any> {
@@ -132,9 +131,7 @@ export class AuthService {
   }
 
   isLoggedIn(): Observable<boolean> {
-    return this.ensureCurrentUser().pipe(
-      map((user) => !!user)
-    );
+    return this.ensureCurrentUser().pipe(map((user) => !!user));
   }
 
   getCurrentUser(): Observable<AuthUser | null> {
@@ -142,10 +139,18 @@ export class AuthService {
   }
 
   forgotPassword(email: string) {
-    return this.http.post(`${this.apiUrl}/auth/forgot-password`, { email }, { withCredentials: true });
+    return this.http.post(
+      `${this.apiUrl}/auth/forgot-password`,
+      { email },
+      { withCredentials: true }
+    );
   }
 
   resetPassword(token: string, newPassword: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/auth/reset-password`, { token, newPassword }, { withCredentials: true });
+    return this.http.post(
+      `${this.apiUrl}/auth/reset-password`,
+      { token, newPassword },
+      { withCredentials: true }
+    );
   }
 }

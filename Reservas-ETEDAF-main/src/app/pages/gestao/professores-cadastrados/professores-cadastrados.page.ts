@@ -1,6 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { UserService } from 'src/app/services/user.service';
 import { Location } from '@angular/common';
+import { finalize } from 'rxjs/operators';
+import { UserService } from 'src/app/services/user.service';
+import { NotificationService } from 'src/app/services/notification.service';
+import { UserSummary } from 'src/app/models/user.model';
 
 @Component({
   selector: 'app-professores-cadastrados',
@@ -8,29 +11,74 @@ import { Location } from '@angular/common';
   styleUrls: ['./professores-cadastrados.page.scss'],
 })
 export class ProfessoresCadastradosPage implements OnInit {
-  approvedUsers: any[] = [];
+  approvedUsers: UserSummary[] = [];
+  searchTerm = '';
+  isLoading = false;
+  errorMessage = '';
 
-  constructor(private userService: UserService, private location: Location) {}
+  constructor(
+    private userService: UserService,
+    private location: Location,
+    private notificationService: NotificationService
+  ) {}
 
   ngOnInit() {
     this.loadApprovedUsers();
   }
 
-  loadApprovedUsers() {
-    this.userService.getApprovedUsers().subscribe(users => {
-      this.approvedUsers = users;
-    });
+  get filteredUsers(): UserSummary[] {
+    const query = this.searchTerm.trim().toLowerCase();
+    if (!query) {
+      return this.approvedUsers;
+    }
+
+    return this.approvedUsers.filter(
+      (u) => u.name.toLowerCase().includes(query) || u.email.toLowerCase().includes(query)
+    );
   }
 
-  changeRole(userId: string, currentRole: string) {
-    const newRole = currentRole === 'teacher' ? 'admin' : 'teacher';
-    this.userService.changeUserRole(userId, newRole).subscribe(() => {
-      this.loadApprovedUsers();
+  loadApprovedUsers() {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.userService
+      .getApprovedUsers()
+      .pipe(finalize(() => (this.isLoading = false)))
+      .subscribe({
+        next: (users) => {
+          this.approvedUsers = users;
+        },
+        error: () => {
+          this.errorMessage = 'Não foi possível carregar os professores aprovados.';
+        },
+      });
+  }
+
+  async changeRole(user: UserSummary) {
+    const newRole = user.role === 'teacher' ? 'admin' : 'teacher';
+    const confirmed = await this.notificationService.confirm({
+      header: 'Alterar perfil',
+      message: `Deseja alterar o perfil de ${user.name} para ${newRole === 'admin' ? 'Administrador' : 'Professor'}?`,
+      confirmText: 'Alterar',
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.userService.changeUserRole(user.id, newRole).subscribe({
+      next: async () => {
+        await this.notificationService.showToast('Função alterada com sucesso!', 'success');
+        this.loadApprovedUsers();
+      },
+      error: async (err) => {
+        const message =
+          err?.error?.message || err?.error?.error || 'Não foi possível alterar o perfil.';
+        await this.notificationService.showToast(message, 'danger');
+      },
     });
   }
 
   voltar() {
-    this.location.back(); // Volta para a página anterior
+    this.location.back();
   }
 }
-

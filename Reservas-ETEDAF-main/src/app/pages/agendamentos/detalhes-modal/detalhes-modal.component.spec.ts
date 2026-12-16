@@ -21,7 +21,7 @@ describe('DetalhesModalComponent', () => {
 
     fixture = TestBed.createComponent(DetalhesModalComponent);
     component = fixture.componentInstance;
-    component.sala = { id: 1 };
+    component.sala = { id: 1, name: 'Lab Teste' };
     component.data = '2026-05-05';
     component.reservas = [];
     fixture.detectChanges();

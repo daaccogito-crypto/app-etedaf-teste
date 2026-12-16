@@ -23,8 +23,8 @@ test('toSafeUser removes password-like data', () => {
 });
 
 test('toPublicTeacher returns only public teacher data', () => {
-  assert.deepEqual(
-    toPublicTeacher({ id: 7, name: 'Maria', email: 'maria@example.com' }),
-    { id: 7, name: 'Maria' }
-  );
+  assert.deepEqual(toPublicTeacher({ id: 7, name: 'Maria', email: 'maria@example.com' }), {
+    id: 7,
+    name: 'Maria',
+  });
 });

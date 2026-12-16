@@ -6,8 +6,8 @@ import { PrivacidadePage } from './privacidade.page';
 const routes: Routes = [
   {
     path: '',
-    component: PrivacidadePage
-  }
+    component: PrivacidadePage,
+  },
 ];
 
 @NgModule({

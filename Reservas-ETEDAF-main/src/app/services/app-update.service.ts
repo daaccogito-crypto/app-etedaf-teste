@@ -52,9 +52,7 @@ export class AppUpdateService {
 
     try {
       const appInfo = await App.getInfo();
-      const params = new HttpParams()
-        .set('platform', 'android')
-        .set('version', appInfo.version);
+      const params = new HttpParams().set('platform', 'android').set('version', appInfo.version);
 
       const policy = await firstValueFrom(
         this.http.get<AppBootstrapResponse>(`${environment.apiUrl}/app/bootstrap`, {
@@ -81,7 +79,9 @@ export class AppUpdateService {
     const details = [
       policy.message || 'Uma atualização do aplicativo é necessária.',
       policy.currentVersion ? `Versão instalada: ${policy.currentVersion}` : null,
-      policy.minimumSupportedVersion ? `Versão mínima suportada: ${policy.minimumSupportedVersion}` : null,
+      policy.minimumSupportedVersion
+        ? `Versão mínima suportada: ${policy.minimumSupportedVersion}`
+        : null,
     ]
       .filter(Boolean)
       .join('<br><br>');

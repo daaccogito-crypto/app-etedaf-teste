@@ -2,11 +2,11 @@ import { Component, Input, OnInit } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/services/api.service';
-
-interface Professor {
-  id: number;
-  name: string;
-}
+import { AULAS_DISPONIVEIS } from 'src/app/constants/horarios.constants';
+import { Sala } from 'src/app/models/sala.model';
+import { Reservation } from 'src/app/models/reservation.model';
+import { PublicTeacher } from 'src/app/models/user.model';
+import { formatIsoDateBr, parseTimeSlots } from 'src/app/utils/date.util';
 
 @Component({
   selector: 'app-detalhes-modal',
@@ -14,35 +14,43 @@ interface Professor {
   styleUrls: ['./detalhes-modal.component.scss'],
 })
 export class DetalhesModalComponent implements OnInit {
-  @Input() sala: any;
+  @Input() sala!: Sala;
   @Input() data!: string;
-  @Input() reservas!: any[];
+  @Input() reservas: Reservation[] = [];
 
-  aulas = [
-    'Aula 01', 'Aula 02', 'Aula 03', 'Aula 04', 'Aula 05',
-    'Aula 06', 'Aula 07', 'Aula 08', 'Aula 09',
-    'Noite 1', 'Noite 2', 'Noite 3', 'Noite 4', 'Noite 5'
-  ];
-
-  resultados: { aula: string, professor: string }[] = [];
+  aulas = [...AULAS_DISPONIVEIS];
+  resultados: { aula: string; professor: string }[] = [];
 
   constructor(
     private api: ApiService,
     private modalController: ModalController
-  ) { }
+  ) {}
 
   async ngOnInit() {
-    const reservasSalaData = this.reservas.filter(res =>
-      res.classId === this.sala.id && res.date === this.data);
+    const reservasSalaData = (this.reservas || []).filter(
+      (res) => res.classId === this.sala.id && res.date === this.data
+    );
 
-    const professoresResponse = await firstValueFrom(this.api.getProfessores());
-    const professores: Professor[] = professoresResponse.data;
+    const needsTeacherLookup = reservasSalaData.some((res) => !res.teacherName);
+    let professores: PublicTeacher[] = [];
 
-    this.resultados = this.aulas.map(aula => {
-      const reserva = reservasSalaData.find(res => res.time.includes(aula));
+    if (needsTeacherLookup) {
+      try {
+        const professoresResponse = await firstValueFrom(this.api.getProfessores());
+        professores = professoresResponse.data || [];
+      } catch {
+        professores = [];
+      }
+    }
+
+    this.resultados = this.aulas.map((aula) => {
+      const reserva = reservasSalaData.find((res) => parseTimeSlots(res.time).includes(aula));
       if (reserva) {
-        const user = professores.find(u => u.id === reserva.teacherId);
-        return { aula, professor: user?.name || 'Desconhecido' };
+        const professorNome =
+          reserva.teacherName ||
+          professores.find((u) => u.id === reserva.teacherId)?.name ||
+          'Desconhecido';
+        return { aula, professor: professorNome };
       }
 
       return { aula, professor: 'Disponível' };
@@ -50,8 +58,7 @@ export class DetalhesModalComponent implements OnInit {
   }
 
   formatarData(dataISO: string): string {
-    const [ano, mes, dia] = dataISO.split('-');
-    return `${dia}-${mes}-${ano}`;
+    return formatIsoDateBr(dataISO);
   }
 
   fechar() {

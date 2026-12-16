@@ -1,8 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import { ApiService } from 'src/app/services/api.service';
-import { ModalController } from '@ionic/angular';
-import { DetalhesModalComponent } from './detalhes-modal/detalhes-modal.component';
 import { Location } from '@angular/common';
+import { ModalController } from '@ionic/angular';
+import { format } from 'date-fns';
+import { finalize } from 'rxjs/operators';
+import { forkJoin } from 'rxjs';
+import { ApiService } from 'src/app/services/api.service';
+import { NotificationService } from 'src/app/services/notification.service';
+import { Sala } from 'src/app/models/sala.model';
+import { Reservation } from 'src/app/models/reservation.model';
+import { formatIsoDateBr, getMonthIsoDates } from 'src/app/utils/date.util';
+import { DetalhesModalComponent } from './detalhes-modal/detalhes-modal.component';
 
 @Component({
   selector: 'app-agendamentos',
@@ -10,40 +17,86 @@ import { Location } from '@angular/common';
   styleUrls: ['./agendamentos.page.scss'],
 })
 export class AgendamentosPage implements OnInit {
-  salas: any[] = [];
-  reservas: any[] = [];
+  salas: Sala[] = [];
+  reservas: Reservation[] = [];
   diasDoMes: string[] = [];
   salaAbertaId: number | null = null;
+  selectedDateRef = new Date();
+  searchTerm = '';
+  isLoading = false;
+  errorMessage = '';
 
   constructor(
     private api: ApiService,
     private modalController: ModalController,
-    private location: Location
+    private location: Location,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit() {
-    const hoje = new Date();
-    this.diasDoMes = this.getDiasDoMes(hoje.getMonth(), hoje.getFullYear());
-
-    this.api.getSalas().subscribe((salas) => this.salas = salas);
-    this.api.getReservations().subscribe((reservas) => this.reservas = reservas);
+    this.carregarDadosMes();
   }
 
-  getDiasDoMes(mes: number, ano: number): string[] {
-    const dias: string[] = [];
-    const totalDias = new Date(ano, mes + 1, 0).getDate();
+  get mesAtualLabel(): string {
+    return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
+      this.selectedDateRef
+    );
+  }
 
-    for (let dia = 1; dia <= totalDias; dia++) {
-      const data = new Date(ano, mes, dia);
-      dias.push(data.toISOString().split('T')[0]); // formato yyyy-MM-dd
+  get reservasFiltradas(): Reservation[] {
+    const query = this.searchTerm.trim().toLowerCase();
+    if (!query) {
+      return this.reservas;
     }
 
-    return dias;
+    return this.reservas.filter((r) =>
+      [r.teacherName, r.subject, r.classYear, r.objective, r.className, r.time]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query))
+    );
+  }
+
+  carregarDadosMes() {
+    const mes = this.selectedDateRef.getMonth();
+    const ano = this.selectedDateRef.getFullYear();
+    const monthParam = format(this.selectedDateRef, 'yyyy-MM');
+
+    this.diasDoMes = getMonthIsoDates(mes, ano);
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    forkJoin({
+      salas: this.api.getSalas(),
+      reservas: this.api.getReservations({ month: monthParam }),
+    })
+      .pipe(finalize(() => (this.isLoading = false)))
+      .subscribe({
+        next: ({ salas, reservas }) => {
+          this.salas = salas;
+          this.reservas = reservas;
+        },
+        error: () => {
+          this.errorMessage =
+            'Não foi possível carregar os agendamentos. O servidor pode estar iniciando, tente novamente.';
+        },
+      });
+  }
+
+  alterarMes(delta: number) {
+    this.selectedDateRef = new Date(
+      this.selectedDateRef.getFullYear(),
+      this.selectedDateRef.getMonth() + delta,
+      1
+    );
+    this.carregarDadosMes();
   }
 
   formatarData(dataISO: string): string {
-    const [ano, mes, dia] = dataISO.split('-');
-    return `${dia}-${mes}-${ano}`;
+    return formatIsoDateBr(dataISO);
+  }
+
+  contarReservasDia(salaId: number, dia: string): number {
+    return this.reservasFiltradas.filter((r) => r.classId === salaId && r.date === dia).length;
   }
 
   toggleSala(salaId: number) {
@@ -51,20 +104,55 @@ export class AgendamentosPage implements OnInit {
   }
 
   voltar() {
-    this.location.back(); // Volta para a página anterior
+    this.location.back();
   }
 
-  async abrirModal(sala: any, data: string) {
+  exportarCsv() {
+    const lista = this.reservasFiltradas;
+    if (!lista.length) {
+      void this.notificationService.showToast(
+        'Não há reservas neste mês para exportar.',
+        'warning'
+      );
+      return;
+    }
+
+    const header = ['Data', 'Sala', 'Horários', 'Professor', 'Disciplina', 'Turma', 'Objetivo'];
+    const escapeCsv = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const rows = lista.map((r) => {
+      const salaNome = r.className || this.salas.find((s) => s.id === r.classId)?.name || r.classId;
+      return [
+        this.formatarData(r.date),
+        salaNome,
+        r.time,
+        r.teacherName || `#${r.teacherId}`,
+        r.subject,
+        r.classYear,
+        r.objective,
+      ]
+        .map(escapeCsv)
+        .join(';');
+    });
+
+    const csvContent = `\uFEFF${[header.join(';'), ...rows].join('\n')}`;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `agendamentos-${format(this.selectedDateRef, 'yyyy-MM')}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async abrirModal(sala: Sala, data: string) {
     const modal = await this.modalController.create({
       component: DetalhesModalComponent,
       componentProps: {
         sala,
         data,
-        reservas: this.reservas
-      }
+        reservas: this.reservasFiltradas,
+      },
     });
     await modal.present();
   }
 }
-
-

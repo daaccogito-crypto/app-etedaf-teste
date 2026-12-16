@@ -10,14 +10,7 @@ import { AgendamentosPage } from './agendamentos.page';
 import { DetalhesModalComponent } from './detalhes-modal/detalhes-modal.component';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    AgendamentosPageRoutingModule
-  ],
-  declarations: [AgendamentosPage,
-    DetalhesModalComponent
-  ]
+  imports: [CommonModule, FormsModule, IonicModule, AgendamentosPageRoutingModule],
+  declarations: [AgendamentosPage, DetalhesModalComponent],
 })
 export class AgendamentosPageModule {}

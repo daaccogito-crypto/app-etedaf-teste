@@ -10,21 +10,15 @@ import { ForgotPasswordModalComponent } from '../components/forgot-password-moda
 
 @NgModule({
   declarations: [
-    LoginFormComponent,       // Declare o componente LoginForm
-    LogoutButtonComponent,    // Declare o componente LogoutButton
-    ForgotPasswordModalComponent // Declare o componente ForgotPasswordModal
+    LoginFormComponent, // Declare o componente LoginForm
+    LogoutButtonComponent, // Declare o componente LogoutButton
+    ForgotPasswordModalComponent, // Declare o componente ForgotPasswordModal
   ],
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule
-  ],
+  imports: [CommonModule, FormsModule, IonicModule],
   exports: [
-    LoginFormComponent,       // Exporte o componente LoginForm
-    LogoutButtonComponent,    // Exporte o componente LogoutButton
-    ForgotPasswordModalComponent // Exporte o componente ForgotPasswordModal
-  ]
+    LoginFormComponent, // Exporte o componente LoginForm
+    LogoutButtonComponent, // Exporte o componente LogoutButton
+    ForgotPasswordModalComponent, // Exporte o componente ForgotPasswordModal
+  ],
 })
 export class SharedModule {}
-
-
