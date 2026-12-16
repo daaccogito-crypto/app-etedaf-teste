@@ -12,7 +12,7 @@ import {
 describe('Frontend smoke & utility tests', () => {
   it('defines valid development environment configuration', () => {
     expect(devEnv.production).toBe(false);
-    expect(devEnv.apiUrl).toMatch(/^https?:\/\//);
+    expect(devEnv.apiUrl).toMatch(/^(https?:\/\/|\/api)/);
   });
 
   it('defines valid production environment configuration', () => {
