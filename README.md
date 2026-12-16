@@ -71,4 +71,8 @@ npm run test:e2e
 npm --prefix Reservas-ETEDAF-API-main run test:ci
 npm --prefix Reservas-ETEDAF-main run test:ci
 npm --prefix Reservas-ETEDAF-main run build
+
+# Ambiente de desenvolvimento local (proxy /api -> http://localhost:5000 via proxy.conf.json)
+npm --prefix Reservas-ETEDAF-API-main start
+npm --prefix Reservas-ETEDAF-main start
 ```
