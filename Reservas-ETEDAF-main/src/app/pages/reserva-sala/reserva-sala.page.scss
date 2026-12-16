@@ -1,41 +1,49 @@
+ion-title {
+  text-align: center;
+}
+
 .room-list {
   display: grid;
-  gap: 0.9rem;
+  gap: 0.85rem;
 }
 
 .room-card {
   width: 100%;
-  padding: 1.1rem 1.2rem;
+  border: 0;
+  padding: 1.15rem 1.25rem;
+  text-align: left;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 0;
-  background: var(--app-surface);
-  text-align: left;
+  gap: 1rem;
+  cursor: pointer;
+  color: var(--ion-text-color);
 
   h2 {
-    margin: 0.15rem 0 0;
-    color: var(--ion-color-dark);
-    font-size: 1.15rem;
+    margin: 0.2rem 0 0;
+    font-size: 1.1rem;
+    color: #044688;
   }
 
   ion-icon {
-    font-size: 1.4rem;
-    color: var(--ion-color-primary);
+    font-size: 1.35rem;
+    color: #00569d;
+    flex-shrink: 0;
   }
 }
 
 .room-eyebrow {
   margin: 0;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.72rem;
+  letter-spacing: 0.08em;
   color: var(--ion-color-medium);
 }
 
-.loading-state {
-  display: grid;
-  gap: 0.8rem;
-  justify-items: center;
-  padding: 2rem 1.5rem;
+ion-item {
+  margin: 1rem;
+  padding: 1.2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(1, 26, 255, 0.199);
+  --border-style: none;
 }

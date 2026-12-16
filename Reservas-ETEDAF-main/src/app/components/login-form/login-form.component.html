@@ -14,8 +14,8 @@
     ></ion-input>
   </ion-item>
 
-  <ion-button class="submit-button" [disabled]="isLoading" type="submit" color="primary">
-    <ion-spinner *ngIf="isLoading"></ion-spinner>
+  <ion-button class="submit-button" [disabled]="isLoading" type="submit" color="light">
+    <ion-spinner *ngIf="isLoading" slot="start"></ion-spinner>
     Entrar
   </ion-button>
 

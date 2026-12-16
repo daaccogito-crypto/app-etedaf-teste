@@ -1,47 +1,31 @@
-<ion-content class="auth-page">
-  <div class="auth-shell">
-    <section class="brand-panel surface-panel">
-      <picture>
-        <source srcset="assets/logo.webp" type="image/webp" />
-        <img
-          src="assets/logo.png"
-          alt="Logo On Lab"
-          width="96"
-          height="96"
-          decoding="async"
-          fetchpriority="high"
-          class="logo"
-        />
-      </picture>
-      <p class="eyebrow">ETEDAF</p>
-      <h1>On Lab</h1>
-      <p class="brand-copy">
-        Reserve laboratórios com mais clareza, acompanhe agendamentos e mantenha a rotina pedagógica
-        organizada.
-      </p>
-    </section>
+<ion-content class="ion-padding custom-background">
+  <div class="container">
+    <picture>
+      <source srcset="assets/logo.webp" type="image/webp" />
+      <img
+        src="assets/logo.png"
+        alt="Logo On Lab"
+        width="150"
+        height="227"
+        decoding="async"
+        fetchpriority="high"
+        class="logo"
+      />
+    </picture>
+  </div>
 
-    <section class="login-panel surface-panel">
-      <p class="eyebrow">Acesso</p>
-      <h2>Entrar na plataforma</h2>
-      <p class="panel-copy">
-        Use seu e-mail institucional aprovado para acessar a central de reservas.
-      </p>
-
+  <div class="buttons-container">
+    <div>
       <app-login-form></app-login-form>
-
-      <div class="forgot-password-container">
+      <div class="forgot-password-container ion-text-center ion-margin-top">
         <button type="button" class="forgot-link" (click)="openForgotPasswordModal()">
           Esqueci minha senha
         </button>
       </div>
-
-      <div class="register-button">
-        <ion-button expand="block" (click)="openRegisterModal()" color="light"
-          >Solicitar cadastro</ion-button
-        >
-      </div>
-    </section>
+    </div>
+    <div class="register-button">
+      <ion-button expand="block" (click)="openRegisterModal()" color="light">CADASTRO</ion-button>
+    </div>
   </div>
 
   <div class="privacy-policy">

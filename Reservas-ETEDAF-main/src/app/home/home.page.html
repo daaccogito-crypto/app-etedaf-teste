@@ -6,73 +6,39 @@
 </ion-header>
 
 <ion-content>
-  <div class="page-shell">
-    <section class="page-hero">
-      <p class="eyebrow">Painel principal</p>
-      <h1>Central de reservas da ETEDAF</h1>
-      <p>
-        Escolha uma área para reservar laboratórios, acompanhar agendamentos ou acessar a gestão
-        administrativa.
-      </p>
-    </section>
+  <div class="container vertical">
+    <ion-card button (click)="navigateTo('/reserva-sala')">
+      <ion-card-header>
+        <ion-card-title>Reserva de Sala</ion-card-title>
+      </ion-card-header>
+    </ion-card>
 
-    <div class="feature-grid">
-      <button
-        type="button"
-        class="feature-card surface-panel"
-        (click)="navigateTo('/reserva-sala')"
-      >
-        <ion-icon name="calendar-clear-outline"></ion-icon>
-        <div>
-          <h2>Reserva de Sala</h2>
-          <p>Selecione o laboratório, a data e os horários disponíveis.</p>
-        </div>
-      </button>
+    <ion-card button (click)="navigateTo('/minhas-reservas')">
+      <ion-card-header>
+        <ion-card-title>Minhas Reservas</ion-card-title>
+      </ion-card-header>
+    </ion-card>
 
-      <button
-        type="button"
-        class="feature-card surface-panel"
-        (click)="navigateTo('/minhas-reservas')"
-      >
-        <ion-icon name="bookmark-outline"></ion-icon>
-        <div>
-          <h2>Minhas Reservas</h2>
-          <p>Visualize rapidamente todos os seus horários agendados e cancele com um toque.</p>
-        </div>
-      </button>
+    <ion-card button (click)="navigateTo('/agendamentos')">
+      <ion-card-header>
+        <ion-card-title>Agendamentos Efetuados</ion-card-title>
+      </ion-card-header>
+    </ion-card>
 
-      <button
-        type="button"
-        class="feature-card surface-panel"
-        (click)="navigateTo('/agendamentos')"
-      >
-        <ion-icon name="reader-outline"></ion-icon>
-        <div>
-          <h2>Agendamentos Efetuados</h2>
-          <p>Consulte reservas já realizadas e acompanhe os detalhes por dia.</p>
-        </div>
-      </button>
+    <ion-card button *ngIf="isAdmin" (click)="navigateTo('/gestao')">
+      <ion-card-header>
+        <ion-card-title>Gestão</ion-card-title>
+      </ion-card-header>
+    </ion-card>
 
-      <button
-        type="button"
-        class="feature-card surface-panel"
-        *ngIf="isAdmin"
-        (click)="navigateTo('/gestao')"
-      >
-        <ion-icon name="shield-checkmark-outline"></ion-icon>
-        <div>
-          <h2>Gestão</h2>
-          <p>Aprove cadastros, acompanhe professores e administre perfis de acesso.</p>
-        </div>
-      </button>
-
-      <div class="feature-card surface-panel feature-card--muted">
-        <ion-icon name="construct-outline"></ion-icon>
-        <div>
-          <h2>Reserva de Equipamentos</h2>
-          <p>Funcionalidade em breve para ampliar o controle de recursos pedagógicos.</p>
-        </div>
-      </div>
-    </div>
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          Reserva de Equipamentos
+          <hr />
+          (Em Breve)
+        </ion-card-title>
+      </ion-card-header>
+    </ion-card>
   </div>
 </ion-content>
