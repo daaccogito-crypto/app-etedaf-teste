@@ -1,6 +1,7 @@
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouteReuseStrategy } from '@angular/router';
+import { RouteReuseStrategy, Router } from '@angular/router';
+import * as Sentry from '@sentry/angular';
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 
@@ -23,6 +24,8 @@ import { RegisterFormComponent } from './components/register-form/register-form.
   ],
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    { provide: ErrorHandler, useValue: Sentry.createErrorHandler({ showDialog: false }) },
+    { provide: Sentry.TraceService, deps: [Router] },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     provideHttpClient(withInterceptorsFromDi()),
   ],

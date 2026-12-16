@@ -1,4 +1,5 @@
 const reservationRepository = require('../repositories/reservationRepository');
+const salaRepository = require('../repositories/salaRepository');
 const userRepository = require('../repositories/userRepository');
 const { hasTimeConflict, normalizeReservationTimes } = require('../utils/reservationUtils');
 
@@ -14,7 +15,22 @@ const createReservation = async (req, res) => {
       return res.status(403).json({ error: 'Somente professores podem criar reservas.' });
     }
 
-    const requestedTimes = normalizeReservationTimes(time);
+    const sala = await salaRepository.findById(classId);
+    if (!sala) {
+      return res.status(404).json({
+        error: 'Sala não encontrada.',
+        message: 'Sala não encontrada.',
+      });
+    }
+
+    if (sala.active !== 1) {
+      return res.status(409).json({
+        error: 'Esta sala está em manutenção e não aceita novas reservas.',
+        message: 'Esta sala está em manutenção e não aceita novas reservas.',
+      });
+    }
+
+    const requestedTimes = [...new Set(normalizeReservationTimes(time))];
     if (!requestedTimes.length) {
       return res.status(400).json({ error: 'Selecione ao menos um horário válido.' });
     }
@@ -35,7 +51,7 @@ const createReservation = async (req, res) => {
     const result = await reservationRepository.create({
       classId,
       date,
-      time: requestedTimes.join(', '),
+      times: requestedTimes,
       teacherId,
       subject,
       classYear,
@@ -48,7 +64,13 @@ const createReservation = async (req, res) => {
     }
 
     return res.status(201).json({ message: 'Reserva criada com sucesso!' });
-  } catch {
+  } catch (error) {
+    if (error?.isSlotConflict) {
+      return res.status(409).json({
+        error: 'Já existe reserva para um ou mais horários selecionados.',
+        message: 'Já existe reserva para um ou mais horários selecionados.',
+      });
+    }
     return res.status(500).json({ error: 'Erro ao criar reserva.' });
   }
 };
@@ -81,7 +103,7 @@ const updateReservation = async (req, res) => {
     return res.status(400).json({ message: 'ID inválido.' });
   }
 
-  const normalizedTimes = normalizeReservationTimes(time);
+  const normalizedTimes = [...new Set(normalizeReservationTimes(time))];
   if (!normalizedTimes.length) {
     return res.status(400).json({ message: 'Horário inválido.' });
   }
@@ -113,13 +135,24 @@ const updateReservation = async (req, res) => {
       });
     }
 
-    const updateResult = await reservationRepository.updateTime(id, normalizedTimes.join(', '));
+    const updateResult = await reservationRepository.updateTime(id, {
+      classId: reservation.classId,
+      date: reservation.date,
+      times: normalizedTimes,
+      updatedBy: req.user.id,
+    });
     if (!updateResult.rowsAffected) {
       return res.status(500).json({ message: 'Erro ao atualizar reserva.' });
     }
 
     return res.status(200).json({ message: 'Reserva atualizada com sucesso!' });
-  } catch {
+  } catch (error) {
+    if (error?.isSlotConflict) {
+      return res.status(409).json({
+        error: 'Já existe reserva para um ou mais horários selecionados.',
+        message: 'Já existe reserva para um ou mais horários selecionados.',
+      });
+    }
     return res.status(500).json({ message: 'Erro ao atualizar reserva.' });
   }
 };
@@ -143,7 +176,10 @@ const deleteReservation = async (req, res) => {
       return res.status(403).json({ message: 'Você não pode excluir esta reserva.' });
     }
 
-    const deleteResult = await reservationRepository.deleteById(id);
+    const deleteResult = await reservationRepository.deleteById(id, {
+      reservation,
+      cancelledBy: req.user.id,
+    });
     if (!deleteResult.rowsAffected) {
       return res.status(500).json({ message: 'Erro ao excluir reserva.' });
     }

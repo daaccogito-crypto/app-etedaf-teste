@@ -1,11 +1,12 @@
+require('dotenv').config();
+const Sentry = require('./instrument');
+
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 const compression = require('compression');
 const pinoHttp = require('pino-http');
-
-require('dotenv').config();
 
 const authRoutes = require('./routes/authRoutes');
 const classReservationsRoutes = require('./routes/class_reservationsRoutes');
@@ -81,6 +82,7 @@ app.get('/api/app/bootstrap', (req, res) => {
 });
 
 app.use(notFoundHandler);
+Sentry.setupExpressErrorHandler(app);
 app.use(errorHandler);
 
 if (require.main === module) {

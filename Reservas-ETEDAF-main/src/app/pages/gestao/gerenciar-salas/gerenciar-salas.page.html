@@ -48,8 +48,21 @@
     <ng-container *ngIf="!isLoading && !errorMessage">
       <div class="salas-list" *ngIf="salas.length > 0; else emptySalas">
         <article class="sala-card surface-panel" *ngFor="let sala of salas">
-          <h2>{{ sala.name }}</h2>
+          <div>
+            <h2>{{ sala.name }}</h2>
+            <p class="ion-no-margin" style="font-size: 0.85rem; color: var(--ion-color-medium)">
+              Status: <strong>{{ (sala.active ?? 1) === 1 ? 'Ativa' : 'Em manutenção' }}</strong>
+            </p>
+          </div>
           <div class="actions">
+            <ion-button
+              size="small"
+              fill="outline"
+              [color]="(sala.active ?? 1) === 1 ? 'warning' : 'success'"
+              (click)="alternarManutencao(sala)"
+            >
+              {{ (sala.active ?? 1) === 1 ? 'Manutenção' : 'Ativar' }}
+            </ion-button>
             <ion-button size="small" fill="outline" (click)="renomearSala(sala)"
               >Renomear</ion-button
             >

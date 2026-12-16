@@ -1,29 +1,32 @@
 const db = require('../config/dbTurso');
 
-async function findAll() {
-  const result = await db.execute('SELECT id, name FROM classes ORDER BY name ASC');
+async function findAll({ onlyActive = false } = {}) {
+  const whereClause = onlyActive ? 'WHERE active = 1' : '';
+  const result = await db.execute(
+    `SELECT id, name, active, description FROM classes ${whereClause} ORDER BY name ASC`
+  );
   return result.rows || [];
 }
 
 async function findById(id) {
   const result = await db.execute({
-    sql: 'SELECT id, name FROM classes WHERE id = ?',
+    sql: 'SELECT id, name, active, description FROM classes WHERE id = ?',
     args: [id],
   });
   return result.rows[0] || null;
 }
 
-async function create(name) {
+async function create({ name, active = 1, description = null }) {
   return db.execute({
-    sql: 'INSERT INTO classes (name) VALUES (?)',
-    args: [name],
+    sql: 'INSERT INTO classes (name, active, description) VALUES (?, ?, ?)',
+    args: [name, active, description],
   });
 }
 
-async function updateName(id, name) {
+async function update(id, { name, active, description }) {
   return db.execute({
-    sql: 'UPDATE classes SET name = ? WHERE id = ?',
-    args: [name, id],
+    sql: 'UPDATE classes SET name = ?, active = ?, description = ? WHERE id = ?',
+    args: [name, active, description, id],
   });
 }
 
@@ -39,5 +42,5 @@ module.exports = {
   deleteById,
   findAll,
   findById,
-  updateName,
+  update,
 };

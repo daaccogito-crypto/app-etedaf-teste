@@ -23,6 +23,7 @@ const app = require('../server');
 const { signPasswordResetToken } = require('../services/tokenService');
 
 const originalExecute = db.execute;
+const originalTransaction = db.transaction;
 
 function createDbMock() {
   const state = {
@@ -30,6 +31,8 @@ function createDbMock() {
     nextReservationId: 1,
     nextRefreshTokenId: 1,
     nextClassId: 2,
+    nextSlotId: 1,
+    nextCancellationId: 1,
     users: [
       {
         id: 1,
@@ -58,7 +61,9 @@ function createDbMock() {
     ],
     refreshTokens: [],
     reservations: [],
-    classes: [{ id: 1, name: 'LabMóvel' }],
+    reservationSlots: [],
+    cancellations: [],
+    classes: [{ id: 1, name: 'LabMóvel', active: 1, description: 'Lab móvel' }],
   };
 
   function projectUser(user, fields) {
@@ -225,8 +230,9 @@ function createDbMock() {
         'INSERT INTO class_reservations (classId, date, time, teacherId, subject, classYear, objective, createdAt)'
       )
     ) {
+      const id = state.nextReservationId++;
       const reservation = {
-        id: state.nextReservationId++,
+        id,
         classId: Number(args[0]),
         date: args[1],
         time: args[2],
@@ -235,20 +241,72 @@ function createDbMock() {
         classYear: args[5],
         objective: args[6],
         createdAt: args[7],
+        updated_at: null,
+        updated_by: null,
       };
       state.reservations.push(reservation);
+      return { rows: [], rowsAffected: 1, lastInsertRowid: BigInt(id) };
+    }
+
+    if (
+      normalized.includes('INSERT INTO reservation_slots (reservation_id, class_id, date, slot)')
+    ) {
+      const conflict = state.reservationSlots.find(
+        (s) => s.class_id === Number(args[1]) && s.date === args[2] && s.slot === args[3]
+      );
+      if (conflict) {
+        const err = new Error('UNIQUE constraint failed: reservation_slots.class_id, date, slot');
+        err.code = 'SQLITE_CONSTRAINT';
+        throw err;
+      }
+      state.reservationSlots.push({
+        id: state.nextSlotId++,
+        reservation_id: Number(args[0]),
+        class_id: Number(args[1]),
+        date: args[2],
+        slot: args[3],
+      });
+      return result([], 1);
+    }
+
+    if (normalized === 'DELETE FROM reservation_slots WHERE reservation_id = ?') {
+      const before = state.reservationSlots.length;
+      state.reservationSlots = state.reservationSlots.filter(
+        (s) => s.reservation_id !== Number(args[0])
+      );
+      return result([], before - state.reservationSlots.length);
+    }
+
+    if (
+      normalized.includes(
+        'INSERT INTO reservation_cancellations (reservation_id, class_id, date, time, teacher_id, cancelled_by, cancelled_at)'
+      )
+    ) {
+      state.cancellations.push({
+        id: state.nextCancellationId++,
+        reservation_id: Number(args[0]),
+        class_id: Number(args[1]),
+        date: args[2],
+        time: args[3],
+        teacher_id: Number(args[4]),
+        cancelled_by: Number(args[5]),
+        cancelled_at: args[6],
+      });
       return result([], 1);
     }
 
     if (normalized === 'DELETE FROM class_reservations WHERE id = ?') {
       const before = state.reservations.length;
       state.reservations = state.reservations.filter((item) => item.id !== Number(args[0]));
+      state.reservationSlots = state.reservationSlots.filter(
+        (s) => s.reservation_id !== Number(args[0])
+      );
       return result([], before - state.reservations.length);
     }
 
     if (
       normalized ===
-      'SELECT id, classId, date, time, teacherId, subject, classYear, objective, createdAt FROM class_reservations WHERE id = ?'
+      'SELECT id, classId, date, time, teacherId, subject, classYear, objective, createdAt, updated_at, updated_by FROM class_reservations WHERE id = ?'
     ) {
       const reservation = state.reservations.find((item) => item.id === Number(args[0]));
       return result(reservation ? [reservation] : []);
@@ -301,31 +359,52 @@ function createDbMock() {
       return result(rows);
     }
 
-    if (normalized === 'UPDATE class_reservations SET time = ? WHERE id = ?') {
-      const reservation = state.reservations.find((item) => item.id === Number(args[1]));
+    if (
+      normalized ===
+      'UPDATE class_reservations SET time = ?, updated_at = ?, updated_by = ? WHERE id = ?'
+    ) {
+      const reservation = state.reservations.find((item) => item.id === Number(args[3]));
       if (!reservation) return result([], 0);
       reservation.time = args[0];
+      reservation.updated_at = args[1];
+      reservation.updated_by = args[2];
       return result([], 1);
     }
 
-    if (normalized === 'SELECT id, name FROM classes ORDER BY name ASC') {
+    if (
+      normalized ===
+      'SELECT id, name, active, description FROM classes WHERE active = 1 ORDER BY name ASC'
+    ) {
+      return result(
+        state.classes.filter((c) => c.active === 1).sort((a, b) => a.name.localeCompare(b.name))
+      );
+    }
+
+    if (normalized === 'SELECT id, name, active, description FROM classes ORDER BY name ASC') {
       return result([...state.classes].sort((a, b) => a.name.localeCompare(b.name)));
     }
 
-    if (normalized === 'SELECT id, name FROM classes WHERE id = ?') {
+    if (normalized === 'SELECT id, name, active, description FROM classes WHERE id = ?') {
       const sala = state.classes.find((c) => c.id === Number(args[0]));
       return result(sala ? [sala] : []);
     }
 
-    if (normalized === 'INSERT INTO classes (name) VALUES (?)') {
-      state.classes.push({ id: state.nextClassId++, name: args[0] });
+    if (normalized === 'INSERT INTO classes (name, active, description) VALUES (?, ?, ?)') {
+      state.classes.push({
+        id: state.nextClassId++,
+        name: args[0],
+        active: args[1],
+        description: args[2],
+      });
       return result([], 1);
     }
 
-    if (normalized === 'UPDATE classes SET name = ? WHERE id = ?') {
-      const sala = state.classes.find((c) => c.id === Number(args[1]));
+    if (normalized === 'UPDATE classes SET name = ?, active = ?, description = ? WHERE id = ?') {
+      const sala = state.classes.find((c) => c.id === Number(args[3]));
       if (!sala) return result([], 0);
       sala.name = args[0];
+      sala.active = args[1];
+      sala.description = args[2];
       return result([], 1);
     }
 
@@ -338,7 +417,24 @@ function createDbMock() {
     throw new Error(`Unhandled SQL in integration test: ${normalized}`);
   }
 
-  return { execute, state };
+  async function transaction() {
+    const snapshot = {
+      reservations: JSON.parse(JSON.stringify(state.reservations)),
+      reservationSlots: JSON.parse(JSON.stringify(state.reservationSlots)),
+      cancellations: JSON.parse(JSON.stringify(state.cancellations)),
+    };
+    return {
+      execute,
+      commit: async () => {},
+      rollback: async () => {
+        state.reservations = snapshot.reservations;
+        state.reservationSlots = snapshot.reservationSlots;
+        state.cancellations = snapshot.cancellations;
+      },
+    };
+  }
+
+  return { execute, state, transaction };
 }
 
 function createCookieClient(baseUrl) {
@@ -395,10 +491,12 @@ function createCookieClient(baseUrl) {
 test('health endpoint returns ok', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
   const server = app.listen(0);
   t.after(() => {
     server.close();
     db.execute = originalExecute;
+    db.transaction = originalTransaction;
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -411,10 +509,12 @@ test('health endpoint returns ok', async (t) => {
 test('app bootstrap reports when an Android version must update', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
   const server = app.listen(0);
   t.after(() => {
     server.close();
     db.execute = originalExecute;
+    db.transaction = originalTransaction;
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -437,10 +537,12 @@ test('app bootstrap reports when an Android version must update', async (t) => {
 test('teacher is blocked from admin routes while admin can approve pending users', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
   const server = app.listen(0);
   t.after(() => {
     server.close();
     db.execute = originalExecute;
+    db.transaction = originalTransaction;
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -490,10 +592,12 @@ test('teacher is blocked from admin routes while admin can approve pending users
 test('admin cannot demote self or drop approved admins below two', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
   const server = app.listen(0);
   t.after(() => {
     server.close();
     db.execute = originalExecute;
+    db.transaction = originalTransaction;
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -537,10 +641,12 @@ test('admin cannot demote self or drop approved admins below two', async (t) => 
 test('reservation ownership, update conflict detection, and mine filter work', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
   const server = app.listen(0);
   t.after(() => {
     server.close();
     db.execute = originalExecute;
+    db.transaction = originalTransaction;
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -648,10 +754,12 @@ test('reservation ownership, update conflict detection, and mine filter work', a
 test('password reset is single-use and invalidates previous authenticated session', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
   const server = app.listen(0);
   t.after(() => {
     server.close();
     db.execute = originalExecute;
+    db.transaction = originalTransaction;
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -699,10 +807,12 @@ test('password reset is single-use and invalidates previous authenticated sessio
 test('salas endpoints require auth and support admin CRUD with reservation guard', async (t) => {
   const dbMock = createDbMock();
   db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
   const server = app.listen(0);
   t.after(() => {
     server.close();
     db.execute = originalExecute;
+    db.transaction = originalTransaction;
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;

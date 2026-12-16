@@ -29,7 +29,7 @@ export class ReservaSalaPage implements OnInit {
   carregarSalas() {
     this.carregando = true;
     this.apiService
-      .getSalas()
+      .getSalas(true)
       .pipe(finalize(() => (this.carregando = false)))
       .subscribe({
         next: (data) => {

@@ -16,24 +16,26 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
-  getSalas(): Observable<Sala[]> {
-    return this.http.get<Sala[]>(`${this.apiUrl}/salas`, { withCredentials: true });
+  getSalas(onlyActive = false): Observable<Sala[]> {
+    const params = onlyActive ? new HttpParams().set('onlyActive', 'true') : undefined;
+    return this.http.get<Sala[]>(`${this.apiUrl}/salas`, { params, withCredentials: true });
   }
 
-  createSala(name: string): Observable<{ message: string }> {
+  createSala(name: string, description?: string | null): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(
       `${this.apiUrl}/salas`,
-      { name },
+      { name, description: description || null, active: 1 },
       { withCredentials: true }
     );
   }
 
-  updateSala(id: number, name: string): Observable<{ message: string }> {
-    return this.http.put<{ message: string }>(
-      `${this.apiUrl}/salas/${id}`,
-      { name },
-      { withCredentials: true }
-    );
+  updateSala(
+    id: number,
+    data: { name: string; active?: number; description?: string | null }
+  ): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.apiUrl}/salas/${id}`, data, {
+      withCredentials: true,
+    });
   }
 
   deleteSala(id: number): Observable<{ message: string }> {

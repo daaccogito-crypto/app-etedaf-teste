@@ -94,22 +94,54 @@ export class GerenciarSalasPage implements OnInit {
               return false;
             }
 
-            this.apiService.updateSala(sala.id, novoNome).subscribe({
-              next: async () => {
-                await this.notificationService.showToast('Sala renomeada com sucesso!', 'success');
-                this.carregarSalas();
-              },
-              error: async (err) => {
-                const msg = err?.error?.message || err?.error?.error || 'Erro ao renomear sala.';
-                await this.notificationService.showToast(msg, 'danger');
-              },
-            });
+            this.apiService
+              .updateSala(sala.id, {
+                name: novoNome,
+                active: sala.active ?? 1,
+                description: sala.description ?? null,
+              })
+              .subscribe({
+                next: async () => {
+                  await this.notificationService.showToast(
+                    'Sala renomeada com sucesso!',
+                    'success'
+                  );
+                  this.carregarSalas();
+                },
+                error: async (err) => {
+                  const msg = err?.error?.message || err?.error?.error || 'Erro ao renomear sala.';
+                  await this.notificationService.showToast(msg, 'danger');
+                },
+              });
             return true;
           },
         },
       ],
     });
     await alert.present();
+  }
+
+  alternarManutencao(sala: Sala) {
+    const novoStatus = (sala.active ?? 1) === 1 ? 0 : 1;
+    this.apiService
+      .updateSala(sala.id, {
+        name: sala.name,
+        active: novoStatus,
+        description: sala.description ?? null,
+      })
+      .subscribe({
+        next: async () => {
+          await this.notificationService.showToast(
+            novoStatus === 1 ? 'Sala liberada para reservas!' : 'Sala colocada em manutenção.',
+            'success'
+          );
+          this.carregarSalas();
+        },
+        error: async (err) => {
+          const msg = err?.error?.message || 'Erro ao atualizar status da sala.';
+          await this.notificationService.showToast(msg, 'danger');
+        },
+      });
   }
 
   async excluirSala(sala: Sala) {

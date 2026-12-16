@@ -44,6 +44,7 @@ Ao executar qualquer tarefa:
 * Utilize `NotificationService` (`IonToast` / `IonAlert`) no frontend em vez de `window.alert()` nativo.
 * Antes de alterar políticas de CORS, CSP, cookies ou sessão, valide a compatibilidade entre ambiente local, produção web e WebView Android (Capacitor).
 * Não execute alterações estruturais no banco **Turso** sem planejamento e aprovação humana explícita.
+* **Ordem de entrega mobile (Android Studio):** a compilação nativa, testes no Android Studio e geração de `.aab` para a Play Store são a **última etapa** do projeto — só devem ser executados depois que todo o sistema (Frontend Web + API + banco Turso) estiver testado e funcionando conforme o esperado.
 
 ---
 

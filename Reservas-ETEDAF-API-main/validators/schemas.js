@@ -83,6 +83,18 @@ const salaSchema = z.object({
     .trim()
     .min(2, 'Nome da sala deve ter ao menos 2 caracteres.')
     .max(100, 'Nome da sala muito longo.'),
+  active: z
+    .union([z.literal(0), z.literal(1), z.boolean()])
+    .transform((v) => (v ? 1 : 0))
+    .optional()
+    .default(1),
+  description: z
+    .string()
+    .trim()
+    .max(250, 'Descrição muito longa.')
+    .nullable()
+    .optional()
+    .default(null),
 });
 
 module.exports = {

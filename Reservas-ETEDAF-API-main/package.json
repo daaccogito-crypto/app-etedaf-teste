@@ -2,7 +2,7 @@
   "name": "reservas-etedaf-api",
   "version": "1.0.0",
   "main": "server.js",
-  "description": "API REST para o sistema de reservas de salas e laboratórios da ETEDAF (On Lab)",
+  "description": "",
   "scripts": {
     "dev": "nodemon server.js",
     "test": "node --test",
@@ -12,14 +12,17 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
+    "db:migrate": "node db/migrate.js",
+    "db:seed": "node db/seed.js",
     "start": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "@libsql/client": "^0.14.0",
+    "@sentry/node": "^11.27.0",
+    "@sentry/profiling-node": "^11.27.0",
     "bcryptjs": "^2.4.3",
     "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
