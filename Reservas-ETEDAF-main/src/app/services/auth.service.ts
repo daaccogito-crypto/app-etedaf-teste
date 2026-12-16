@@ -108,8 +108,10 @@ export class AuthService {
       .pipe(switchMap(() => this.fetchCurrentUser()));
   }
 
-  register(data: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/auth/register`, data, { withCredentials: true });
+  register(data: Record<string, unknown>): Observable<unknown> {
+    return this.http.post<unknown>(`${this.apiUrl}/auth/register`, data, {
+      withCredentials: true,
+    });
   }
 
   logout(redirectToLogin = true) {
@@ -146,7 +148,7 @@ export class AuthService {
     );
   }
 
-  resetPassword(token: string, newPassword: string): Observable<any> {
+  resetPassword(token: string, newPassword: string): Observable<unknown> {
     return this.http.post(
       `${this.apiUrl}/auth/reset-password`,
       { token, newPassword },

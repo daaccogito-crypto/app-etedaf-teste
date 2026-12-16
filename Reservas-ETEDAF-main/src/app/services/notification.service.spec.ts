@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AlertController, ToastController } from '@ionic/angular';
+import { AlertController, ToastController } from '@ionic/angular/lazy';
 import { NotificationService } from './notification.service';
 
 describe('NotificationService', () => {
@@ -28,7 +28,9 @@ describe('NotificationService', () => {
 
   it('should present a toast with the expected options', async () => {
     const presentSpy = jasmine.createSpy('present').and.returnValue(Promise.resolve());
-    toastControllerSpy.create.and.returnValue(Promise.resolve({ present: presentSpy } as any));
+    toastControllerSpy.create.and.returnValue(
+      Promise.resolve({ present: presentSpy } as unknown as HTMLIonToastElement)
+    );
 
     await service.showToast('Operação concluída', 'success', 2500);
 
@@ -43,10 +45,11 @@ describe('NotificationService', () => {
 
   it('should resolve true when user clicks confirm in dialog', async () => {
     const presentSpy = jasmine.createSpy('present').and.returnValue(Promise.resolve());
-    alertControllerSpy.create.and.callFake((opts: any) => {
-      const confirmBtn = opts.buttons.find((b: any) => b.role !== 'cancel');
-      setTimeout(() => confirmBtn.handler(), 0);
-      return Promise.resolve({ present: presentSpy } as any);
+    alertControllerSpy.create.and.callFake((opts) => {
+      const buttons = (opts?.buttons ?? []) as Array<{ role?: string; handler?: () => void }>;
+      const confirmBtn = buttons.find((b) => b.role !== 'cancel');
+      setTimeout(() => confirmBtn?.handler?.(), 0);
+      return Promise.resolve({ present: presentSpy } as unknown as HTMLIonAlertElement);
     });
 
     const confirmed = await service.confirm({

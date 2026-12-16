@@ -16,11 +16,12 @@
       <p>Selecione a sala desejada para consultar disponibilidade e registrar o agendamento.</p>
     </section>
 
-    <div *ngIf="salas.length > 0; else loading" class="room-list">
+    @if (salas.length > 0) {
+    <div class="room-list">
+      @for (sala of salas; track sala) {
       <button
         type="button"
         class="room-card surface-panel"
-        *ngFor="let sala of salas"
         (click)="selecionarSala(sala.id, sala.name)"
       >
         <div>
@@ -29,13 +30,13 @@
         </div>
         <ion-icon name="arrow-forward-outline"></ion-icon>
       </button>
+      }
     </div>
-
-    <ng-template #loading>
-      <div class="empty-state surface-panel loading-state">
-        <ion-spinner></ion-spinner>
-        <p>Carregando salas...</p>
-      </div>
-    </ng-template>
+    } @else {
+    <div class="empty-state surface-panel loading-state">
+      <ion-spinner></ion-spinner>
+      <p>Carregando salas...</p>
+    </div>
+    }
   </div>
 </ion-content>

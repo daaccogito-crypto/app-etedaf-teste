@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { finalize } from 'rxjs/operators';
 import { UserService } from 'src/app/services/user.service';
@@ -9,6 +9,8 @@ import { UserSummary } from 'src/app/models/user.model';
   selector: 'app-professores-cadastrados',
   templateUrl: './professores-cadastrados.page.html',
   styleUrls: ['./professores-cadastrados.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ProfessoresCadastradosPage implements OnInit {
   approvedUsers: UserSummary[] = [];

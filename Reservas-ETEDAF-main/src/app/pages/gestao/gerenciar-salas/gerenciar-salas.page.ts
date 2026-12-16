@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/lazy';
 import { finalize } from 'rxjs/operators';
 import { ApiService } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -10,6 +10,8 @@ import { Sala } from 'src/app/models/sala.model';
   selector: 'app-gerenciar-salas',
   templateUrl: './gerenciar-salas.page.html',
   styleUrls: ['./gerenciar-salas.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GerenciarSalasPage implements OnInit {
   salas: Sala[] = [];

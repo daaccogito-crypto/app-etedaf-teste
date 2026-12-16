@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { finalize } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -8,6 +8,8 @@ import { NotificationService } from 'src/app/services/notification.service';
   selector: 'app-forgot-password-modal',
   templateUrl: './forgot-password-modal.component.html',
   styleUrls: ['./forgot-password-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ForgotPasswordModalComponent {
   email = '';

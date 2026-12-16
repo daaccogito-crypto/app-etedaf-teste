@@ -35,49 +35,47 @@
       </ion-button>
     </div>
 
-    <div *ngIf="isLoading" class="empty-state surface-panel">
+    @if (isLoading) {
+    <div class="empty-state surface-panel">
       <ion-spinner name="crescent"></ion-spinner>
       <p>Carregando salas...</p>
     </div>
-
-    <div *ngIf="!isLoading && errorMessage" class="empty-state surface-panel">
+    } @if (!isLoading && errorMessage) {
+    <div class="empty-state surface-panel">
       <p>{{ errorMessage }}</p>
       <ion-button size="small" (click)="carregarSalas()">Tentar novamente</ion-button>
     </div>
-
-    <ng-container *ngIf="!isLoading && !errorMessage">
-      <div class="salas-list" *ngIf="salas.length > 0; else emptySalas">
-        <article class="sala-card surface-panel" *ngFor="let sala of salas">
-          <div>
-            <h2>{{ sala.name }}</h2>
-            <p class="ion-no-margin" style="font-size: 0.85rem; color: var(--ion-color-medium)">
-              Status: <strong>{{ (sala.active ?? 1) === 1 ? 'Ativa' : 'Em manutenção' }}</strong>
-            </p>
-          </div>
-          <div class="actions">
-            <ion-button
-              size="small"
-              fill="outline"
-              [color]="(sala.active ?? 1) === 1 ? 'warning' : 'success'"
-              (click)="alternarManutencao(sala)"
-            >
-              {{ (sala.active ?? 1) === 1 ? 'Manutenção' : 'Ativar' }}
-            </ion-button>
-            <ion-button size="small" fill="outline" (click)="renomearSala(sala)"
-              >Renomear</ion-button
-            >
-            <ion-button size="small" color="danger" fill="outline" (click)="excluirSala(sala)"
-              >Excluir</ion-button
-            >
-          </div>
-        </article>
-      </div>
-
-      <ng-template #emptySalas>
-        <div class="empty-state surface-panel">
-          <p>Nenhuma sala cadastrada.</p>
+    } @if (!isLoading && !errorMessage) { @if (salas.length > 0) {
+    <div class="salas-list">
+      @for (sala of salas; track sala) {
+      <article class="sala-card surface-panel">
+        <div>
+          <h2>{{ sala.name }}</h2>
+          <p class="ion-no-margin" style="font-size: 0.85rem; color: var(--ion-color-medium)">
+            Status: <strong>{{ (sala.active ?? 1) === 1 ? 'Ativa' : 'Em manutenção' }}</strong>
+          </p>
         </div>
-      </ng-template>
-    </ng-container>
+        <div class="actions">
+          <ion-button
+            size="small"
+            fill="outline"
+            [color]="(sala.active ?? 1) === 1 ? 'warning' : 'success'"
+            (click)="alternarManutencao(sala)"
+          >
+            {{ (sala.active ?? 1) === 1 ? 'Manutenção' : 'Ativar' }}
+          </ion-button>
+          <ion-button size="small" fill="outline" (click)="renomearSala(sala)">Renomear</ion-button>
+          <ion-button size="small" color="danger" fill="outline" (click)="excluirSala(sala)"
+            >Excluir</ion-button
+          >
+        </div>
+      </article>
+      }
+    </div>
+    } @else {
+    <div class="empty-state surface-panel">
+      <p>Nenhuma sala cadastrada.</p>
+    </div>
+    } }
   </div>
 </ion-content>

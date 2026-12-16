@@ -1,12 +1,19 @@
 import { ActivatedRoute, Router } from '@angular/router';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Location } from '@angular/common';
 import { EMPTY, forkJoin, map, Subject, switchMap, take, takeUntil } from 'rxjs';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Keyboard } from '@capacitor/keyboard';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
-import { IonContent } from '@ionic/angular';
+import { IonContent } from '@ionic/angular/lazy';
 import { ApiService } from 'src/app/services/api.service';
 import { AuthService } from 'src/app/services/auth.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -22,6 +29,8 @@ import {
   selector: 'app-calendario',
   templateUrl: './calendario.page.html',
   styleUrls: ['./calendario.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CalendarioPage implements OnInit, OnDestroy {
   keyboardHeight = 0;
@@ -133,7 +142,7 @@ export class CalendarioPage implements OnInit, OnDestroy {
     this.maxDate = windowRange.maxDate;
   }
 
-  onDateSelected(event: any) {
+  onDateSelected(event: { detail?: { value?: string | string[] | null } }) {
     const rawDateStr = event?.detail?.value;
     if (!rawDateStr || typeof rawDateStr !== 'string') {
       return;

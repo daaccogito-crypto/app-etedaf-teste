@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/services/api.service';
 import { AULAS_DISPONIVEIS } from 'src/app/constants/horarios.constants';
@@ -12,6 +12,8 @@ import { formatIsoDateBr, parseTimeSlots } from 'src/app/utils/date.util';
   selector: 'app-detalhes-modal',
   templateUrl: './detalhes-modal.component.html',
   styleUrls: ['./detalhes-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DetalhesModalComponent implements OnInit {
   @Input() sala!: Sala;

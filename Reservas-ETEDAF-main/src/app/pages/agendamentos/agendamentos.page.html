@@ -38,50 +38,52 @@
       ></ion-searchbar>
     </div>
 
-    <div *ngIf="isLoading" class="empty-state surface-panel">
+    @if (isLoading) {
+    <div class="empty-state surface-panel">
       <ion-spinner name="crescent"></ion-spinner>
       <p>Carregando agendamentos...</p>
     </div>
-
-    <div *ngIf="!isLoading && errorMessage" class="empty-state surface-panel">
+    } @if (!isLoading && errorMessage) {
+    <div class="empty-state surface-panel">
       <p>{{ errorMessage }}</p>
       <ion-button size="small" (click)="carregarDadosMes()">Tentar novamente</ion-button>
     </div>
-
-    <ng-container *ngIf="!isLoading && !errorMessage">
-      <ion-card *ngFor="let sala of salas" class="sala-card surface-panel">
-        <ion-card-header (click)="toggleSala(sala.id)">
-          <ion-card-title>
-            <ion-icon name="business-outline"></ion-icon>
-            {{ sala.name }}
-          </ion-card-title>
-        </ion-card-header>
-
-        <ion-card-content *ngIf="salaAbertaId === sala.id">
-          <ion-grid>
-            <ion-row class="cabecalho-linha">
-              <ion-col size="4"><strong>Data</strong></ion-col>
-              <ion-col size="8"><strong>Detalhes</strong></ion-col>
-            </ion-row>
-
-            <ion-row *ngFor="let dia of diasDoMes">
-              <ion-col size="4"><p>{{ formatarData(dia) }}</p></ion-col>
-              <ion-col size="8">
-                <ion-button
-                  expand="block"
-                  size="small"
-                  [color]="contarReservasDia(sala.id, dia) > 0 ? 'primary' : 'medium'"
-                  fill="outline"
-                  (click)="abrirModal(sala, dia)"
-                >
-                  <ion-icon slot="start" name="eye-outline"></ion-icon>
-                  Ver detalhes ({{ contarReservasDia(sala.id, dia) }})
-                </ion-button>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-        </ion-card-content>
-      </ion-card>
-    </ng-container>
+    } @if (!isLoading && !errorMessage) { @for (sala of salas; track sala) {
+    <ion-card class="sala-card surface-panel">
+      <ion-card-header (click)="toggleSala(sala.id)">
+        <ion-card-title>
+          <ion-icon name="business-outline"></ion-icon>
+          {{ sala.name }}
+        </ion-card-title>
+      </ion-card-header>
+      @if (salaAbertaId === sala.id) {
+      <ion-card-content>
+        <ion-grid>
+          <ion-row class="cabecalho-linha">
+            <ion-col size="4"><strong>Data</strong></ion-col>
+            <ion-col size="8"><strong>Detalhes</strong></ion-col>
+          </ion-row>
+          @for (dia of diasDoMes; track dia) {
+          <ion-row>
+            <ion-col size="4"><p>{{ formatarData(dia) }}</p></ion-col>
+            <ion-col size="8">
+              <ion-button
+                expand="block"
+                size="small"
+                [color]="contarReservasDia(sala.id, dia) > 0 ? 'primary' : 'medium'"
+                fill="outline"
+                (click)="abrirModal(sala, dia)"
+              >
+                <ion-icon slot="start" name="eye-outline"></ion-icon>
+                Ver detalhes ({{ contarReservasDia(sala.id, dia) }})
+              </ion-button>
+            </ion-col>
+          </ion-row>
+          }
+        </ion-grid>
+      </ion-card-content>
+      }
+    </ion-card>
+    } }
   </div>
 </ion-content>

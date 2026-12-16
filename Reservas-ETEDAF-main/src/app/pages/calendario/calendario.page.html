@@ -31,7 +31,8 @@
       </ion-item>
     </section>
 
-    <div *ngIf="selectedDate" #selectedDatePanel class="selected-date surface-panel">
+    @if (selectedDate) {
+    <div #selectedDatePanel class="selected-date surface-panel">
       <h3>Data selecionada</h3>
       <p>{{ selectedDate | date: 'dd/MM/yyyy' }}</p>
       <div class="buttons-container">
@@ -41,8 +42,8 @@
         >
       </div>
     </div>
-
-    <section *ngIf="exibirAulasReservadas" #cancelPanel class="surface-panel booking-panel">
+    } @if (exibirAulasReservadas) {
+    <section #cancelPanel class="surface-panel booking-panel">
       <p class="section-label">Selecione as aulas reservadas para cancelar</p>
       <ion-item class="calendar-field">
         <ion-label slot="start" for="aulasReservadasSelecionadas">Aulas reservadas</ion-label>
@@ -53,24 +54,20 @@
           [multiple]="true"
           class="select-overlay"
         >
-          <ion-select-option
-            *ngFor="let aula of aulasReservadasUsuario; let i = index"
-            [id]="'aulaReservada-' + i"
-            [value]="aula"
-          >
+          @for (aula of aulasReservadasUsuario; track aula; let i = $index) {
+          <ion-select-option [id]="'aulaReservada-' + i" [value]="aula">
             {{ aula }}
           </ion-select-option>
+          }
         </ion-select>
       </ion-item>
-
       <ion-button expand="block" color="danger" (click)="cancelarAulasSelecionadas()">
         Cancelar aulas selecionadas
       </ion-button>
     </section>
-
-    <section *ngIf="exibirAulas" #bookingPanel class="surface-panel booking-panel">
+    } @if (exibirAulas) {
+    <section #bookingPanel class="surface-panel booking-panel">
       <p class="section-label">Monte a reserva das aulas</p>
-
       <ion-item class="calendar-field">
         <ion-label slot="start" for="aulasSelecionadas">Aulas</ion-label>
         <ion-select
@@ -81,17 +78,13 @@
           multiple="true"
           class="select-overlay"
         >
-          <ion-select-option
-            *ngFor="let aula of aulasDisponiveis; let i = index"
-            [id]="'aula-' + i"
-            [value]="aula"
-          >
-            {{ aula }}
-          </ion-select-option>
+          @for (aula of aulasDisponiveis; track aula; let i = $index) {
+          <ion-select-option [id]="'aula-' + i" [value]="aula"> {{ aula }} </ion-select-option>
+          }
         </ion-select>
       </ion-item>
-
-      <div *ngIf="aulasSelecionadas.length > 0" #bookingForm class="booking-form">
+      @if (aulasSelecionadas.length > 0) {
+      <div #bookingForm class="booking-form">
         <ion-item class="calendar-field">
           <ion-label for="componenteCurricular" position="stacked">Componente Curricular</ion-label>
           <ion-input
@@ -102,16 +95,14 @@
             (ionFocus)="scrollToInput()"
           ></ion-input>
         </ion-item>
-
         <ion-item class="calendar-field">
           <ion-label position="stacked">Ano/Turma</ion-label>
           <ion-select id="anoTurma" name="anoTurma" [(ngModel)]="anoTurma" interface="action-sheet">
-            <ion-select-option *ngFor="let turma of turmas" [value]="turma">
-              {{ turma }}
-            </ion-select-option>
+            @for (turma of turmas; track turma) {
+            <ion-select-option [value]="turma"> {{ turma }} </ion-select-option>
+            }
           </ion-select>
         </ion-item>
-
         <ion-item class="calendar-field">
           <ion-label for="objetivo" position="stacked">Objetivo</ion-label>
           <ion-textarea
@@ -121,11 +112,12 @@
             [(ngModel)]="objetivo"
           ></ion-textarea>
         </ion-item>
-
         <ion-button id="botaoAgendar" name="botaoAgendar" expand="block" (click)="agendar()">
           Confirmar agendamento
         </ion-button>
       </div>
+      }
     </section>
+    }
   </div>
 </ion-content>

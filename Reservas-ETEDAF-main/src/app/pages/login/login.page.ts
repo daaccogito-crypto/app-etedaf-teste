@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { RegisterFormComponent } from 'src/app/components/register-form/register-form.component';
 import { ForgotPasswordModalComponent } from 'src/app/components/forgot-password-modal/forgot-password-modal.component';
 
@@ -7,6 +7,8 @@ import { ForgotPasswordModalComponent } from 'src/app/components/forgot-password
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoginPage {
   constructor(private modalCtrl: ModalController) {}

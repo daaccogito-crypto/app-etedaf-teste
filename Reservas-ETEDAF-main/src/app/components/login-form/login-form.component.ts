@@ -1,4 +1,4 @@
-import { Component, Optional } from '@angular/core';
+import { Component, Optional, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth.service';
@@ -8,6 +8,8 @@ import { NotificationService } from 'src/app/services/notification.service';
   selector: 'app-login-form',
   templateUrl: './login-form.component.html',
   styleUrls: ['./login-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoginFormComponent {
   loginData = {
@@ -86,7 +88,7 @@ export class LoginFormComponent {
       });
   }
 
-  private handleLoginError(err: any) {
+  private handleLoginError(err: { status?: number; error?: { message?: string } }) {
     if (err.status === 401) {
       this.errorMessage = 'E-mail ou senha incorretos.';
       return;

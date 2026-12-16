@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
-import { AlertController, IonicModule } from '@ionic/angular';
+import { AlertController, IonicModule } from '@ionic/angular/lazy';
 import { of } from 'rxjs';
 import { GerenciarSalasPage } from './gerenciar-salas.page';
 import { ApiService } from 'src/app/services/api.service';

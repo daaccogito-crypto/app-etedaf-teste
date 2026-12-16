@@ -25,11 +25,13 @@
       </ion-card-header>
     </ion-card>
 
-    <ion-card button *ngIf="isAdmin" (click)="navigateTo('/gestao')">
+    @if (isAdmin) {
+    <ion-card button (click)="navigateTo('/gestao')">
       <ion-card-header>
         <ion-card-title>Gestão</ion-card-title>
       </ion-card-header>
     </ion-card>
+    }
 
     <ion-card>
       <ion-card-header>

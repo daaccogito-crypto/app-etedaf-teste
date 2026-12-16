@@ -20,7 +20,7 @@ O projeto segue uma arquitetura cliente-servidor desacoplada em duas pastas prin
   * Política de versão mínima para o aplicativo Android (`/api/app/bootstrap`).
 
 ### 2. `Reservas-ETEDAF-main/` — Frontend Web e App Android
-* **Stack:** Angular 18 (builder `application`/esbuild) + Ionic 8 + Capacitor 7 (`appId: br.com.etedaf.reservas`, nome **On Lab**), PWA (`manifest.webmanifest`) e monitoramento de erros, tracing e Session Replay com **Sentry** (`@sentry/angular`), mantendo a estética retrô clássica da instituição.
+* **Stack:** Angular 22 (builder `application`/esbuild, TypeScript 6) + Ionic 9 + Capacitor 9 (`appId: br.com.etedaf.reservas`, nome **On Lab**), PWA (`manifest.webmanifest`) e monitoramento de erros, tracing e Session Replay com **Sentry** (`@sentry/angular`), mantendo a estética retrô clássica da instituição.
 * **Principais recursos:**
   * Sessão segura por cookies `httpOnly` (`AuthInterceptor` com renovação automática em respostas `401`) sem persistência de tokens em `localStorage`, com suporte seguro a redirecionamento pós-login (`?redirect=`).
   * Fluxo de reservas: escolha de sala ativa (`/reserva-sala`), calendário semanal (`/home/reserva-sala/:id/calendario`), painel **Minhas Reservas** (`/minhas-reservas`) com cancelamento rápido, e consulta de **Agendamentos** (`/agendamentos`) com navegação mensal, busca e exportação CSV.

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { finalize } from 'rxjs/operators';
@@ -10,6 +10,8 @@ import { Sala } from '../../models/sala.model';
   selector: 'app-reserva-sala',
   templateUrl: './reserva-sala.page.html',
   styleUrls: ['./reserva-sala.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ReservaSalaPage implements OnInit {
   salas: Sala[] = [];

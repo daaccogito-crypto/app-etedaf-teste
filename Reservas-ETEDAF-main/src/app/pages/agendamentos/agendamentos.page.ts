@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { format } from 'date-fns';
 import { finalize } from 'rxjs/operators';
 import { forkJoin } from 'rxjs';
@@ -15,6 +15,8 @@ import { DetalhesModalComponent } from './detalhes-modal/detalhes-modal.componen
   selector: 'app-agendamentos',
   templateUrl: './agendamentos.page.html',
   styleUrls: ['./agendamentos.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AgendamentosPage implements OnInit {
   salas: Sala[] = [];

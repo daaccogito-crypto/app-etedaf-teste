@@ -16,44 +16,43 @@
       <p>Acompanhe rapidamente todas as suas reservas e cancele horários com um toque.</p>
     </section>
 
-    <div *ngIf="isLoading" class="empty-state surface-panel">
+    @if (isLoading) {
+    <div class="empty-state surface-panel">
       <ion-spinner name="crescent"></ion-spinner>
       <p>Carregando suas reservas...</p>
     </div>
-
-    <div *ngIf="!isLoading && errorMessage" class="empty-state surface-panel">
+    } @if (!isLoading && errorMessage) {
+    <div class="empty-state surface-panel">
       <p>{{ errorMessage }}</p>
       <ion-button size="small" (click)="carregarMinhasReservas()">Tentar novamente</ion-button>
     </div>
-
-    <ng-container *ngIf="!isLoading && !errorMessage">
-      <div class="reservation-list" *ngIf="reservas.length > 0; else emptyReservations">
-        <article class="reservation-card surface-panel" *ngFor="let reserva of reservas">
-          <div class="reservation-info">
-            <h2>{{ reserva.className || ('Sala #' + reserva.classId) }}</h2>
-            <p>
-              <strong>Data:</strong> {{ formatarData(reserva.date) }} ·
-              <strong>Horários:</strong> {{ reserva.time }}
-            </p>
-            <p>
-              <strong>Disciplina:</strong> {{ reserva.subject }} · <strong>Turma:</strong> {{
-              reserva.classYear }}
-            </p>
-            <p class="objective">{{ reserva.objective }}</p>
-          </div>
-
-          <ion-button color="danger" fill="outline" size="small" (click)="cancelarReserva(reserva)">
-            <ion-icon slot="start" name="trash-outline"></ion-icon>
-            Cancelar
-          </ion-button>
-        </article>
-      </div>
-
-      <ng-template #emptyReservations>
-        <div class="empty-state surface-panel">
-          <p>Você ainda não possui reservas cadastradas.</p>
+    } @if (!isLoading && !errorMessage) { @if (reservas.length > 0) {
+    <div class="reservation-list">
+      @for (reserva of reservas; track reserva) {
+      <article class="reservation-card surface-panel">
+        <div class="reservation-info">
+          <h2>{{ reserva.className || ('Sala #' + reserva.classId) }}</h2>
+          <p>
+            <strong>Data:</strong> {{ formatarData(reserva.date) }} · <strong>Horários:</strong> {{
+            reserva.time }}
+          </p>
+          <p>
+            <strong>Disciplina:</strong> {{ reserva.subject }} · <strong>Turma:</strong> {{
+            reserva.classYear }}
+          </p>
+          <p class="objective">{{ reserva.objective }}</p>
         </div>
-      </ng-template>
-    </ng-container>
+        <ion-button color="danger" fill="outline" size="small" (click)="cancelarReserva(reserva)">
+          <ion-icon slot="start" name="trash-outline"></ion-icon>
+          Cancelar
+        </ion-button>
+      </article>
+      }
+    </div>
+    } @else {
+    <div class="empty-state surface-panel">
+      <p>Você ainda não possui reservas cadastradas.</p>
+    </div>
+    } }
   </div>
 </ion-content>

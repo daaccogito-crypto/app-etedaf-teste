@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { finalize } from 'rxjs/operators';
 import { ApiService } from 'src/app/services/api.service';
@@ -10,6 +10,8 @@ import { formatIsoDateBr } from 'src/app/utils/date.util';
   selector: 'app-minhas-reservas',
   templateUrl: './minhas-reservas.page.html',
   styleUrls: ['./minhas-reservas.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class MinhasReservasPage implements OnInit {
   reservas: Reservation[] = [];
