@@ -41,6 +41,7 @@ Ao executar qualquer tarefa:
 
 ### Qualidade, UX e Verificação
 * Não deixe o repositório com lint, formatação, testes ou build quebrados.
+* No frontend (Ionic 9 + Angular 22 + TypeScript 6), importe `IonicModule` e controllers do entry point `@ionic/angular/lazy` enquanto o app utilizar NgModules, mantenha o mapeamento `paths` (`src/*`) no `tsconfig.json` (em vez do `baseUrl` depreciado) e preserve a configuração flat do ESLint (`eslint.config.mjs`).
 * Utilize `NotificationService` (`IonToast` / `IonAlert`) no frontend em vez de `window.alert()` nativo.
 * Antes de alterar políticas de CORS, CSP, cookies ou sessão, valide a compatibilidade entre ambiente local, produção web e WebView Android (Capacitor).
 * Não execute alterações estruturais no banco **Turso** sem planejamento e aprovação humana explícita.

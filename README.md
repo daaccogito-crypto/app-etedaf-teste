@@ -33,7 +33,7 @@ O projeto segue uma arquitetura cliente-servidor desacoplada em duas pastas prin
 
 Na raiz do repositório estão configuradas as ferramentas compartilhadas de governança e integração contínua:
 
-* **Padronização e Lint:** `.editorconfig`, ESLint + Prettier (`eslint-config-prettier`), `lint-staged` (`lint-staged.config.mjs`) via Husky (`.husky/pre-commit`) e **Commitlint** (`.husky/commit-msg` com Conventional Commits).
+* **Padronização e Lint:** `.editorconfig`, ESLint 9 (flat config `eslint.config.mjs` na API e no Frontend, com `angular-eslint@22`) + Prettier (`eslint-config-prettier`), `lint-staged` (`lint-staged.config.mjs`) via Husky (`.husky/pre-commit`) e **Commitlint** (`.husky/commit-msg` com Conventional Commits).
 * **Código morto e dependências:** Knip (`npm run knip:api` e `npm run knip:web`) e **Dependabot** (`.github/dependabot.yml`).
 * **Testes:**
   * **Backend:** `node --test` (unitários e integração em `tests/integration.app.test.js`) e Vitest (`npm run test:api`).
