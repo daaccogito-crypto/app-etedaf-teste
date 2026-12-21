@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { forkJoin } from 'rxjs';
-import { finalize } from 'rxjs/operators';
+import { forkJoin, of } from 'rxjs';
+import { catchError, finalize } from 'rxjs/operators';
 import { ApiService } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { Reservation } from 'src/app/models/reservation.model';
@@ -20,7 +20,8 @@ export class MinhasReservasPage implements OnInit {
   reservas: Reservation[] = [];
   reservasEquipamentos: EquipmentReservation[] = [];
   isLoading = false;
-  errorMessage = '';
+  salasError = '';
+  equipamentosError = '';
 
   constructor(
     private apiService: ApiService,
@@ -34,20 +35,28 @@ export class MinhasReservasPage implements OnInit {
 
   carregarMinhasReservas() {
     this.isLoading = true;
-    this.errorMessage = '';
+    this.salasError = '';
+    this.equipamentosError = '';
 
     forkJoin({
-      salas: this.apiService.getMyReservations(),
-      equipamentos: this.apiService.getMyEquipmentReservations(),
+      salas: this.apiService.getMyReservations().pipe(
+        catchError(() => {
+          this.salasError = 'Não foi possível carregar suas reservas de salas.';
+          return of([] as Reservation[]);
+        })
+      ),
+      equipamentos: this.apiService.getMyEquipmentReservations().pipe(
+        catchError(() => {
+          this.equipamentosError = 'Não foi possível carregar suas reservas de equipamentos.';
+          return of([] as EquipmentReservation[]);
+        })
+      ),
     })
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ salas, equipamentos }) => {
           this.reservas = salas;
           this.reservasEquipamentos = equipamentos;
-        },
-        error: () => {
-          this.errorMessage = 'Não foi possível carregar suas reservas.';
         },
       });
   }

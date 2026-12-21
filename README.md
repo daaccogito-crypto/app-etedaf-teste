@@ -1,6 +1,6 @@
 # Reservas ETEDAF (On Lab)
 
-Sistema de **agendamento de salas e laboratórios escolares** desenvolvido para a ETEDAF, permitindo que professores reservem espaços e horários com controle de conflitos, e que administradores gerenciem salas, cadastros e permissões de acesso.
+Sistema de **agendamento de salas, laboratórios e equipamentos escolares** (projetores e caixas de som) desenvolvido de forma independente por membros da comunidade ETEDAF, permitindo que professores reservem espaços e equipamentos com controle de conflitos, e que administradores gerenciem salas, equipamentos, cadastros e permissões de acesso.
 
 ---
 
@@ -10,7 +10,7 @@ O projeto segue uma arquitetura cliente-servidor desacoplada em duas pastas prin
 
 ### 1. `Reservas-ETEDAF-API-main/` — Backend (API REST)
 * **Stack:** Node.js 24, Express, Turso/LibSQL (`@libsql/client`), Resend (e-mails transacionais), Zod (validação de payloads), `express-rate-limit`, Helmet (com CSP), `compression`, Pino (`pino` + `pino-http` com mascaramento de segredos) e **Sentry** (`@sentry/node` + `@sentry/profiling-node`).
-* **Arquitetura em camadas:** `routes/` → `middleware/` (`authMiddleware`, `validate`, `rateLimiters`, `errorHandler`) → `controllers/` → `services/` (`tokenService`, `emailService`) → `repositories/` (`userRepository`, `reservationRepository`, `salaRepository`), inicialização de monitoramento em `instrument.js` e scripts de banco em `db/` (`schema.sql`, `migrate.js`, `seed.js`).
+* **Arquitetura em camadas:** `routes/` (`authRoutes`, `userRoutes`, `salasRoutes`, `class_reservationsRoutes`, `equipmentsRoutes`, `equipmentReservationsRoutes`) → `middleware/` (`authMiddleware`, `validate`, `rateLimiters`, `errorHandler`) → `controllers/` → `services/` (`tokenService`, `emailService`) → `repositories/` (`userRepository`, `reservationRepository`, `salaRepository`, `equipmentRepository`, `equipmentReservationRepository`), inicialização de monitoramento em `instrument.js` e scripts de banco em `db/` (`schema.sql`, `migrate.js`, `seed.js`).
 * **Principais recursos:**
   * Autenticação por JWT em cookies `httpOnly` (`access_token` e `refresh_token` com limpeza automática de tokens expirados).
   * Recuperação e redefinição de senha com **link de uso único** (fingerprint da senha no token) e invalidação imediata de sessões anteriores.
@@ -24,7 +24,7 @@ O projeto segue uma arquitetura cliente-servidor desacoplada em duas pastas prin
 * **Stack:** Angular 22 (builder `application`/esbuild, TypeScript 6) + Ionic 9 + Capacitor 9 (`appId: br.com.etedaf.reservas`, nome **On Lab**), PWA (`manifest.webmanifest`) e monitoramento de erros, tracing e Session Replay com **Sentry** (`@sentry/angular`), mantendo a estética retrô clássica da instituição.
 * **Principais recursos:**
   * Sessão segura por cookies `httpOnly` (`AuthInterceptor` com renovação automática em respostas `401`) sem persistência de tokens em `localStorage`, com suporte seguro a redirecionamento pós-login (`?redirect=`).
-  * Portal institucional na raiz web (`/`) com acesso ao **On Lab** (`/onlab/login`) e ao sistema **TAG** (`https://tag.etedaf.com.br`). No app Android (`PortalGuard`), `/` redireciona automaticamente para `/onlab/home` (se autenticado) ou `/onlab/login`, com `GuestGuard` em `/onlab/login` e redirects das URLs antigas para `/onlab/*`. Rewrite SPA configurado em `vercel.json`.
+  * Portal da comunidade escolar na raiz web (`/`, iniciativa independente sem vínculo oficial/institucional com órgãos públicos) com acesso ao **On Lab** (`/onlab/login`) e ao sistema **TAG** (`https://tag.etedaf.com.br`, repositório separado `NITE2SERVER/TAG-Tecnologia-de-Acesso-e-Gest-o`). No app Android (`PortalGuard`), `/` redireciona automaticamente para `/onlab/home` (se autenticado) ou `/onlab/login` (com proteção de timeout no cold start); `/onlab/login` abre imediatamente e verifica sessão em segundo plano. Redirects das URLs antigas para `/onlab/*` preservam `?token=`, e rewrite SPA está configurado em `vercel.json`.
   * Fluxo de reservas: escolha de sala ativa (`/onlab/reserva-sala`), calendário semanal (`/onlab/home/reserva-sala/:id/calendario`), **Reserva de Equipamentos** (`/onlab/reserva-equipamentos` com modais para reservar/cancelar e tabela de agendamentos do dia), painel **Minhas Reservas** (`/onlab/minhas-reservas` com abas Salas e Equipamentos) com cancelamento rápido, e consulta de **Agendamentos** (`/onlab/agendamentos`) com navegação mensal, busca e exportação CSV.
   * Área administrativa (`/onlab/gestao`, protegida por `AuthGuard` + `AdminGuard`): professores pendentes, professores cadastrados (com busca e confirmação), **Gerenciar Salas** (`/onlab/gestao/gerenciar-salas`, incluindo alternância Ativa / Em manutenção) e **Gerenciar Equipamentos** (`/onlab/gestao/gerenciar-equipamentos`).
   * Feedback padronizado via `NotificationService` (`IonToast` e `IonAlert` de confirmação), acessibilidade validada com `axe-core` e verificação de atualização obrigatória no Android (`AppUpdateService`).
@@ -78,3 +78,12 @@ npm --prefix Reservas-ETEDAF-main run build
 npm --prefix Reservas-ETEDAF-API-main start
 npm --prefix Reservas-ETEDAF-main start
 ```
+
+---
+
+## Notas de Implantação (Produção)
+
+* **Render (API):** mantenha `FRONTEND_URL=https://www.etedaf.com.br` (apenas origem pura, sem `/onlab`) para CORS; use `ALLOWED_ORIGINS` (opcional) caso precise liberar origens extras e `FRONTEND_APP_PATH=/onlab` para compor links de e-mail; configure `RESEND_API_KEY` e `EMAIL_FROM` com domínio autenticado (`SPF`, `DKIM`, `DMARC`).
+* **Vercel (Web):** publique `Reservas-ETEDAF-main/` com `vercel.json` ativo (rewrite SPA para `/onlab/*`).
+* **Turso (Banco):** antes de rodar `db:migrate` em produção, faça backup prévio e execute em janela de manutenção. Em ambiente limpo, `db:seed` cria de forma idempotente as contas iniciais de teste, as 6 salas e os 7 equipamentos (`P1`–`P4`, `C1`–`C3`).
+* **Android (etapa final):** somente após Web + API + Turso validados, execute `npm run build:android`, teste em aparelho/emulador (confirmando que abre direto em `/onlab/*` sem exibir `/`) e gere o `.aab` assinado no Android Studio.

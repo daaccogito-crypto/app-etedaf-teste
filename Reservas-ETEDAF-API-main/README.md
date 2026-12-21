@@ -14,8 +14,8 @@ Quando estiver no monorepo, consulte também o [README.md](../README.md) e o [AG
 * `validators/` — schemas Zod (`schemas.js`).
 * `controllers/` — orquestração HTTP e regras de negócio.
 * `services/` — tokens (`tokenService.js`, incluindo reset de uso único via fingerprint da senha) e envio de e-mails com escape HTML (`emailService.js`).
-* `repositories/` — queries SQL isoladas (`userRepository.js`, `reservationRepository.js`, `salaRepository.js`) com transações atômicas (`db.transaction('write')`) em `reservation_slots`.
-* `db/` — schema completo (`schema.sql`), migração idempotente (`migrate.js`) e seed inicial (`seed.js`).
+* `repositories/` — queries SQL isoladas (`userRepository.js`, `reservationRepository.js`, `salaRepository.js`, `equipmentRepository.js`, `equipmentReservationRepository.js`) com transações atômicas (`db.transaction('write')`) em `reservation_slots` e `equipment_reservation_slots`.
+* `db/` — schema completo (`schema.sql`), migração idempotente (`migrate.js`) e seed inicial idempotente (`seed.js`: contas de teste, 6 salas e equipamentos `P1`–`P4` e `C1`–`C3`).
 * `utils/` — helpers puros, logger Pino com `redact` e serialização segura.
 
 ## Principais Recursos
@@ -30,7 +30,7 @@ Quando estiver no monorepo, consulte também o [README.md](../README.md) e o [AG
 
 ## Configuração Local
 
-Copie `.env.example` para `.env` e preencha as variáveis obrigatórias (Turso, JWT secrets e Resend; `SENTRY_DSN` é opcional em desenvolvimento). Mantenha `FRONTEND_URL` apenas com a origem pura (ex.: `https://www.etedaf.com.br`, sem path) para o CORS e configure `FRONTEND_APP_PATH=/onlab` para que os links de e-mail apontem para `/onlab/login` e `/onlab/reset-password`.
+Copie `.env.example` para `.env` e preencha as variáveis obrigatórias (Turso, JWT secrets e Resend; `SENTRY_DSN` é opcional em desenvolvimento). Mantenha `FRONTEND_URL` apenas com a origem pura (ex.: `https://www.etedaf.com.br`, sem path) para o CORS, use `ALLOWED_ORIGINS` se precisar liberar origens adicionais separadas por vírgula (o domínio sem `www.` é incluído automaticamente quando `FRONTEND_URL` usa `www.`) e configure `FRONTEND_APP_PATH=/onlab` para que os links de e-mail apontem para `/onlab/login` e `/onlab/reset-password`.
 
 ## Comandos
 

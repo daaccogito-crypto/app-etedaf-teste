@@ -210,6 +210,11 @@ async function deleteById(id, { reservation, cancelledBy }) {
       });
     }
 
+    await tx.execute({
+      sql: 'DELETE FROM reservation_slots WHERE reservation_id = ?',
+      args: [id],
+    });
+
     const deleteResult = await tx.execute({
       sql: 'DELETE FROM class_reservations WHERE id = ?',
       args: [id],

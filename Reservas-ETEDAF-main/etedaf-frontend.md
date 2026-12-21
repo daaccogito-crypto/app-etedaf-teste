@@ -24,8 +24,8 @@ Oferecer uma interface acessível, responsiva e fiel à estética retrô da inst
 
 ## Escopo atual
 
-- portal institucional da ETEDAF na raiz web (`/`) com acesso paralelo a **On Lab** (`/onlab/login`) e **TAG** (`https://tag.etedaf.com.br`, projeto separado `NFChildrenSchool`), enquanto o app Android pula o portal via `PortalGuard` indo direto para `/onlab/home` (se autenticado) ou `/onlab/login`. A escolha por subpath `/onlab/*` (em vez de subdomínio) mantém mesma origem para cookies `httpOnly`/CORS, deploy único na Vercel e simplicidade no Capacitor;
-- login (`/onlab/login`, com `GuestGuard`) com suporte seguro a `?redirect=/onlab/...`;
+- portal da comunidade escolar ETEDAF na raiz web (`/`, iniciativa independente sem vínculo oficial/institucional com órgãos públicos) com acesso paralelo a **On Lab** (`/onlab/login`) e **TAG** (`https://tag.etedaf.com.br`, projeto separado `NITE2SERVER/TAG-Tecnologia-de-Acesso-e-Gest-o`), enquanto o app Android pula o portal via `PortalGuard` indo direto para `/onlab/home` (se autenticado) ou `/onlab/login` (com `timeout(2500)` no cold start). A escolha por subpath `/onlab/*` (em vez de subdomínio) mantém mesma origem para cookies `httpOnly`/CORS, deploy único na Vercel e simplicidade no Capacitor;
+- login (`/onlab/login`, renderização imediata com verificação de sessão silenciosa não-bloqueante) com suporte seguro a `?redirect=/onlab/...`;
 - cadastro com validação completa e recuperação/redefinição de senha (`/onlab/reset-password`);
 - seleção de sala ativa (`/onlab/reserva-sala`) e calendário semanal (`/onlab/home/reserva-sala/:id/calendario`);
 - **Reserva de Equipamentos** (`/onlab/reserva-equipamentos`) com 3 ações fixas (`Escolher aulas`, `Cancelar reservas`, `Agendamentos efetuados`), modais de reserva/cancelamento e tabela diária (`Aula`, `Projetor`, `Caixa`, `Professor`);
@@ -47,7 +47,7 @@ Oferecer uma interface acessível, responsiva e fiel à estética retrô da inst
 - `src/main.ts` e `src/app/app.module.ts`: bootstrap e configuração do app/Sentry
 - `src/app/services/`: comunicação com a API, notificações e atualização Android
 - `src/app/interceptors/`: envio de cookies (`withCredentials: true`) e renovação automática em respostas `401`
-- `src/app/guards/`: proteção de entrada (`PortalGuard`), visitante (`GuestGuard`), autenticação (`AuthGuard`) e papel (`AdminGuard`)
+- `src/app/guards/`: proteção de entrada (`PortalGuard`), autenticação (`AuthGuard`) e papel (`AdminGuard`)
 - `src/app/pages/`: páginas de rota (públicas, reservas e gestão)
 - `src/environments/`: URLs e configuração Sentry por ambiente
 - `src/index.html`: CSP

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of, throwError } from 'rxjs';
+import { of, throwError, NEVER } from 'rxjs';
 import { PortalGuard } from './portal.guard';
 import { AuthService } from '../services/auth.service';
 
@@ -64,5 +64,20 @@ describe('PortalGuard', () => {
       expect(router.serializeUrl(result as UrlTree)).toBe('/onlab/login');
       done();
     });
+  });
+
+  it('falls back to /onlab/login when session check times out on native app', (done) => {
+    jasmine.clock().install();
+    spyOn(guard, 'isNativeApp').and.returnValue(true);
+    authServiceMock.ensureCurrentUser.and.returnValue(NEVER);
+
+    guard.canActivate().subscribe((result) => {
+      expect(result instanceof UrlTree).toBeTrue();
+      expect(router.serializeUrl(result as UrlTree)).toBe('/onlab/login');
+      jasmine.clock().uninstall();
+      done();
+    });
+
+    jasmine.clock().tick(2501);
   });
 });

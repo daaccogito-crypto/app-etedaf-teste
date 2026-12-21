@@ -8,7 +8,9 @@ const {
   frontendOrigin,
   getAllowedOrigins,
   getAndroidAppPolicy,
+  normalizeOrigin,
   onlabUrl,
+  parseAllowedOrigins,
 } = require('../config/appConfig');
 const { hasTimeConflict, normalizeReservationTimes } = require('../utils/reservationUtils');
 const { escapeHtml } = require('../services/emailService');
@@ -42,5 +44,19 @@ describe('Backend smoke tests', () => {
     const origins = getAllowedOrigins();
     expect(origins).toContain(frontendOrigin);
     expect(origins.every((origin) => !origin.endsWith('/onlab'))).toBe(true);
+  });
+
+  it('parses multiple CORS origins and includes apex counterpart for www origins', () => {
+    expect(normalizeOrigin('https://www.etedaf.com.br/onlab/')).toBe('https://www.etedaf.com.br');
+    expect(
+      parseAllowedOrigins(
+        'https://preview.etedaf.com.br/onlab, https://etedaf.com.br',
+        'https://www.etedaf.com.br/onlab'
+      )
+    ).toEqual([
+      'https://www.etedaf.com.br',
+      'https://etedaf.com.br',
+      'https://preview.etedaf.com.br',
+    ]);
   });
 });

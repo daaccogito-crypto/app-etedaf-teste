@@ -30,12 +30,12 @@
       <ion-spinner name="crescent"></ion-spinner>
       <p>Carregando suas reservas...</p>
     </div>
-    } @if (!isLoading && errorMessage) {
+    } @if (!isLoading && activeSegment === 'salas') { @if (salasError) {
     <div class="empty-state surface-panel">
-      <p>{{ errorMessage }}</p>
+      <p>{{ salasError }}</p>
       <ion-button size="small" (click)="carregarMinhasReservas()">Tentar novamente</ion-button>
     </div>
-    } @if (!isLoading && !errorMessage && activeSegment === 'salas') { @if (reservas.length > 0) {
+    } @else if (reservas.length > 0) {
     <div class="reservation-list">
       @for (reserva of reservas; track reserva.id) {
       <article class="reservation-card surface-panel">
@@ -62,8 +62,12 @@
     <div class="empty-state surface-panel">
       <p>Você ainda não possui reservas de salas cadastradas.</p>
     </div>
-    } } @if (!isLoading && !errorMessage && activeSegment === 'equipamentos') { @if
-    (reservasEquipamentos.length > 0) {
+    } } @if (!isLoading && activeSegment === 'equipamentos') { @if (equipamentosError) {
+    <div class="empty-state surface-panel">
+      <p>{{ equipamentosError }}</p>
+      <ion-button size="small" (click)="carregarMinhasReservas()">Tentar novamente</ion-button>
+    </div>
+    } @else if (reservasEquipamentos.length > 0) {
     <div class="reservation-list">
       @for (reserva of reservasEquipamentos; track reserva.id) {
       <article class="reservation-card surface-panel">

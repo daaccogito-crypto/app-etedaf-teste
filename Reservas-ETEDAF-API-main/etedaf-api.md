@@ -38,13 +38,13 @@ Fornecer uma API segura, consistente e testada para:
 - `server.js` — bootstrap Express, Helmet/CSP, `compression`, `pino-http`, CORS, rotas, `/health` e `/api/app/bootstrap`
 - `instrument.js` — inicialização do Sentry (`@sentry/node` + `@sentry/profiling-node`)
 - `config/` — leitura centralizada de ambiente (`appConfig.js`) e cliente Turso (`dbTurso.js`)
-- `routes/` — definição de endpoints (`/api/auth`, `/api/users`, `/api/salas`, `/api/class_reservations`)
+- `routes/` — definição de endpoints (`/api/auth`, `/api/users`, `/api/salas`, `/api/class_reservations`, `/api/equipments`, `/api/equipment_reservations`)
 - `middleware/` — autenticação/autorização (`authMiddleware.js`), rate limiters (`rateLimiters.js`), validação Zod (`validate.js`) e tratamento global de erros (`errorHandler.js`)
 - `validators/` — schemas Zod (`schemas.js`)
 - `controllers/` — regras de cada domínio
 - `services/` — tokens (`tokenService.js`) e envio de e-mails com escape HTML (`emailService.js`)
-- `repositories/` — queries SQL isoladas (`userRepository.js`, `reservationRepository.js`, `salaRepository.js`)
-- `db/` — `schema.sql`, `migrate.js` (idempotente) e `seed.js`
+- `repositories/` — queries SQL isoladas (`userRepository.js`, `reservationRepository.js`, `salaRepository.js`, `equipmentRepository.js`, `equipmentReservationRepository.js`)
+- `db/` — `schema.sql`, `migrate.js` (idempotente) e `seed.js` (idempotente: contas iniciais, 6 salas e equipamentos `P1`–`P4` e `C1`–`C3`)
 - `utils/` — helpers puros, logger Pino (com `redact`) e serialização segura
 - `tests/` — testes unitários e de integração (`tests/integration.app.test.js`)
 
@@ -92,7 +92,7 @@ Fornecer uma API segura, consistente e testada para:
 
 Baseado em `.env.example`:
 
-- **Servidor e ambiente:** `PORT`, `NODE_ENV`, `LOG_LEVEL`, `FRONTEND_URL` (origem pura para CORS, ex.: `https://www.etedaf.com.br`), `FRONTEND_APP_PATH` (default `/onlab`, usado para compor links de e-mail em `/onlab/login` e `/onlab/reset-password`)
+- **Servidor e ambiente:** `PORT`, `NODE_ENV`, `LOG_LEVEL`, `FRONTEND_URL` (origem pura para CORS, ex.: `https://www.etedaf.com.br`), `ALLOWED_ORIGINS` (opcional, origens extras separadas por vírgula), `FRONTEND_APP_PATH` (default `/onlab`, usado para compor links de e-mail em `/onlab/login` e `/onlab/reset-password`)
 - **JWT e tokens:** `JWT_SECRET`, `JWT_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `JWT_RESET_SECRET`, `RESET_TOKEN_EXPIRES_IN`
 - **App Android:** `ANDROID_MINIMUM_SUPPORTED_VERSION`, `ANDROID_LATEST_VERSION`, `ANDROID_STORE_URL`, `ANDROID_UPDATE_MESSAGE`
 - **Banco Turso:** `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`

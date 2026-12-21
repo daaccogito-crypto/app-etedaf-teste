@@ -6,8 +6,8 @@ Quando estiver no monorepo, consulte também o [README.md](../README.md) e o [AG
 
 ## Principais Funcionalidades
 
-* **Portal Institucional ETEDAF** (`/`) na web com duas caixas paralelas: **On Lab** (`/onlab/login`) e **TAG** (`https://tag.etedaf.com.br`). No app Android (`PortalGuard`), a abertura vai direto para `/onlab/home` (se autenticado) ou `/onlab/login`.
-* Login, cadastro com validação completa e recuperação/redefinição de senha (`/onlab/login`, `/onlab/reset-password`, com `GuestGuard` e redirecionamento seguro via `?redirect=/onlab/...`).
+* **Portal da Comunidade ETEDAF** (`/`) na web — iniciativa independente sem vínculo oficial/institucional com órgãos públicos — com duas caixas paralelas: **On Lab** (`/onlab/login`) e **TAG** (`https://tag.etedaf.com.br`, repositório separado `NITE2SERVER/TAG-Tecnologia-de-Acesso-e-Gest-o`). No app Android (`PortalGuard`), a abertura vai direto para `/onlab/home` (se autenticado) ou `/onlab/login` (com proteção de timeout no cold start).
+* Login, cadastro com validação completa e recuperação/redefinição de senha (`/onlab/login` com verificação de sessão silenciosa não-bloqueante em segundo plano, `/onlab/reset-password` e redirecionamento seguro via `?redirect=/onlab/...`).
 * **Reserva de Sala** (`/onlab/reserva-sala` — listando apenas salas ativas) e calendário semanal por sala (`/onlab/home/reserva-sala/:id/calendario`).
 * **Reserva de Equipamentos** (`/onlab/reserva-equipamentos`) com calendário semanal, modais para escolher aulas/projetor/caixa de som e cancelar reservas, e tabela **Agendamentos efetuados** do dia.
 * **Minhas Reservas** (`/onlab/minhas-reservas`) com abas de Salas e Equipamentos e cancelamento rápido.

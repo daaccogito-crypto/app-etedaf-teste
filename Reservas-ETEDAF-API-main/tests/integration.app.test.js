@@ -1396,4 +1396,19 @@ test('equipment reservations support single/combined items, distinct concurrent 
   });
   assert.equal(response.status, 200);
   assert.equal(dbMock.state.equipmentCancellations.length, 1);
+  assert.equal(
+    dbMock.state.equipmentReservationSlots.some((s) => s.reservation_id === first.id),
+    false
+  );
+
+  // Freed equipment/slot can be booked again after deletion
+  response = await otherTeacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: {
+      date: '2030-12-30',
+      time: 'Aula 01',
+      projectorId: 1,
+    },
+  });
+  assert.equal(response.status, 201);
 });

@@ -7,7 +7,6 @@ const redirectPreservingQuery =
     inject(Router).createUrlTree([target], { queryParams, fragment: fragment ?? undefined });
 import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
-import { GuestGuard } from './guards/guest.guard';
 import { PortalGuard } from './guards/portal.guard';
 
 const routes: Routes = [
@@ -27,7 +26,6 @@ const routes: Routes = [
       },
       {
         path: 'login',
-        canActivate: [GuestGuard],
         loadChildren: () => import('./pages/login/login.module').then((m) => m.LoginPageModule),
       },
       {

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, timeout } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 
 @Injectable({
@@ -24,6 +24,7 @@ export class PortalGuard implements CanActivate {
     }
 
     return this.authService.ensureCurrentUser().pipe(
+      timeout(2500),
       map((user) => this.router.createUrlTree([user ? '/onlab/home' : '/onlab/login'])),
       catchError(() => of(this.router.createUrlTree(['/onlab/login'])))
     );

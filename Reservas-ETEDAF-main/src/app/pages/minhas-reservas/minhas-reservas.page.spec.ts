@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { MinhasReservasPage } from './minhas-reservas.page';
 import { ApiService } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -101,5 +101,18 @@ describe('MinhasReservasPage', () => {
       'Reserva de equipamento cancelada com sucesso!',
       'success'
     );
+  });
+
+  it('should keep room reservations visible when equipment reservations fail to load', () => {
+    apiServiceSpy.getMyEquipmentReservations.and.returnValue(
+      throwError(() => new Error('Table missing'))
+    );
+
+    component.carregarMinhasReservas();
+
+    expect(component.reservas.length).toBe(1);
+    expect(component.salasError).toBe('');
+    expect(component.reservasEquipamentos.length).toBe(0);
+    expect(component.equipamentosError).toBeTruthy();
   });
 });
