@@ -33,6 +33,10 @@ function createDbMock() {
     nextClassId: 2,
     nextSlotId: 1,
     nextCancellationId: 1,
+    nextEquipmentId: 5,
+    nextEquipmentReservationId: 1,
+    nextEquipmentSlotId: 1,
+    nextEquipmentCancellationId: 1,
     users: [
       {
         id: 1,
@@ -64,6 +68,29 @@ function createDbMock() {
     reservationSlots: [],
     cancellations: [],
     classes: [{ id: 1, name: 'LabMóvel', active: 1, description: 'Lab móvel' }],
+    equipments: [
+      { id: 1, code: 'P1', name: 'Projetor 1', type: 'projector', active: 1, description: null },
+      { id: 2, code: 'P2', name: 'Projetor 2', type: 'projector', active: 1, description: null },
+      {
+        id: 3,
+        code: 'C1',
+        name: 'Caixa de Som 1',
+        type: 'speaker',
+        active: 1,
+        description: null,
+      },
+      {
+        id: 4,
+        code: 'C2',
+        name: 'Caixa de Som 2',
+        type: 'speaker',
+        active: 1,
+        description: null,
+      },
+    ],
+    equipmentReservations: [],
+    equipmentReservationSlots: [],
+    equipmentCancellations: [],
   };
 
   function projectUser(user, fields) {
@@ -414,6 +441,266 @@ function createDbMock() {
       return result([], before - state.classes.length);
     }
 
+    if (normalized.includes('FROM equipments') && normalized.includes('ORDER BY type ASC')) {
+      let rows = [...state.equipments];
+      let argIdx = 0;
+      if (normalized.includes('active = 1')) {
+        rows = rows.filter((e) => e.active === 1);
+      }
+      if (normalized.includes('type = ?')) {
+        const typeVal = args[argIdx];
+        rows = rows.filter((e) => e.type === typeVal);
+      }
+      rows.sort((a, b) =>
+        `${a.type}-${a.code}-${a.name}`.localeCompare(`${b.type}-${b.code}-${b.name}`)
+      );
+      return result(rows);
+    }
+
+    if (
+      normalized === 'SELECT id, code, name, type, active, description FROM equipments WHERE id = ?'
+    ) {
+      const eq = state.equipments.find((e) => e.id === Number(args[0]));
+      return result(eq ? [eq] : []);
+    }
+
+    if (
+      normalized ===
+      'SELECT id, code, name, type, active, description FROM equipments WHERE UPPER(code) = UPPER(?)'
+    ) {
+      const target = String(args[0] || '').toUpperCase();
+      const eq = state.equipments.find((e) => e.code.toUpperCase() === target);
+      return result(eq ? [eq] : []);
+    }
+
+    if (
+      normalized ===
+      'INSERT INTO equipments (code, name, type, active, description) VALUES (?, ?, ?, ?, ?)'
+    ) {
+      state.equipments.push({
+        id: state.nextEquipmentId++,
+        code: args[0],
+        name: args[1],
+        type: args[2],
+        active: args[3],
+        description: args[4],
+      });
+      return result([], 1);
+    }
+
+    if (
+      normalized ===
+      'UPDATE equipments SET code = ?, name = ?, type = ?, active = ?, description = ? WHERE id = ?'
+    ) {
+      const eq = state.equipments.find((e) => e.id === Number(args[5]));
+      if (!eq) return result([], 0);
+      eq.code = args[0];
+      eq.name = args[1];
+      eq.type = args[2];
+      eq.active = args[3];
+      eq.description = args[4];
+      return result([], 1);
+    }
+
+    if (normalized === 'DELETE FROM equipments WHERE id = ?') {
+      const before = state.equipments.length;
+      state.equipments = state.equipments.filter((e) => e.id !== Number(args[0]));
+      return result([], before - state.equipments.length);
+    }
+
+    if (
+      normalized ===
+      'SELECT id, date, time, teacher_id AS teacherId, projector_id AS projectorId, speaker_id AS speakerId, created_at AS createdAt, updated_at, updated_by FROM equipment_reservations WHERE id = ?'
+    ) {
+      const r = state.equipmentReservations.find((item) => item.id === Number(args[0]));
+      return result(
+        r
+          ? [
+              {
+                id: r.id,
+                date: r.date,
+                time: r.time,
+                teacherId: r.teacher_id,
+                projectorId: r.projector_id,
+                speakerId: r.speaker_id,
+                createdAt: r.created_at,
+                updated_at: r.updated_at,
+                updated_by: r.updated_by,
+              },
+            ]
+          : []
+      );
+    }
+
+    if (
+      normalized ===
+      'SELECT reservation_id AS reservationId, equipment_id AS equipmentId, slot FROM equipment_reservation_slots WHERE date = ?'
+    ) {
+      const rows = state.equipmentReservationSlots
+        .filter((s) => s.date === args[0])
+        .map((s) => ({
+          reservationId: s.reservation_id,
+          equipmentId: s.equipment_id,
+          slot: s.slot,
+        }));
+      return result(rows);
+    }
+
+    if (
+      normalized.includes('FROM equipment_reservations er') &&
+      normalized.includes('ORDER BY er.date ASC, er.time ASC, er.id ASC')
+    ) {
+      let rows = state.equipmentReservations.map((r) => {
+        const teacher = state.users.find((u) => u.id === r.teacher_id);
+        const projector = state.equipments.find((e) => e.id === r.projector_id);
+        const speaker = state.equipments.find((e) => e.id === r.speaker_id);
+        return {
+          id: r.id,
+          date: r.date,
+          time: r.time,
+          teacherId: r.teacher_id,
+          teacherName: teacher?.name || null,
+          projectorId: r.projector_id,
+          projectorCode: projector?.code || null,
+          projectorName: projector?.name || null,
+          speakerId: r.speaker_id,
+          speakerCode: speaker?.code || null,
+          speakerName: speaker?.name || null,
+          createdAt: r.created_at,
+          updated_at: r.updated_at,
+          updated_by: r.updated_by,
+        };
+      });
+      let argIdx = 0;
+      if (normalized.includes('er.date = ?')) {
+        const val = args[argIdx++];
+        rows = rows.filter((item) => item.date === val);
+      }
+      if (normalized.includes('er.date >= ? AND er.date <= ?')) {
+        const start = args[argIdx++];
+        const end = args[argIdx++];
+        rows = rows.filter((item) => item.date >= start && item.date <= end);
+      } else {
+        if (normalized.includes('er.date >= ?')) {
+          const start = args[argIdx++];
+          rows = rows.filter((item) => item.date >= start);
+        }
+        if (normalized.includes('er.date <= ?')) {
+          const end = args[argIdx++];
+          rows = rows.filter((item) => item.date <= end);
+        }
+      }
+      if (normalized.includes('er.teacher_id = ?')) {
+        const val = Number(args[argIdx]);
+        rows = rows.filter((item) => item.teacherId === val);
+      }
+      rows.sort((a, b) =>
+        `${a.date}-${a.time}-${String(a.id).padStart(6, '0')}`.localeCompare(
+          `${b.date}-${b.time}-${String(b.id).padStart(6, '0')}`
+        )
+      );
+      return result(rows);
+    }
+
+    if (
+      normalized ===
+      'INSERT INTO equipment_reservations (date, time, teacher_id, projector_id, speaker_id, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ) {
+      const id = state.nextEquipmentReservationId++;
+      state.equipmentReservations.push({
+        id,
+        date: args[0],
+        time: args[1],
+        teacher_id: Number(args[2]),
+        projector_id: args[3] === null ? null : Number(args[3]),
+        speaker_id: args[4] === null ? null : Number(args[4]),
+        created_at: args[5],
+        updated_at: null,
+        updated_by: null,
+      });
+      return { rows: [], rowsAffected: 1, lastInsertRowid: id };
+    }
+
+    if (
+      normalized ===
+      'INSERT INTO equipment_reservation_slots (reservation_id, equipment_id, date, slot) VALUES (?, ?, ?, ?)'
+    ) {
+      const [reservationId, equipmentId, date, slot] = args;
+      const conflict = state.equipmentReservationSlots.some(
+        (s) => s.equipment_id === Number(equipmentId) && s.date === date && s.slot === slot
+      );
+      if (conflict) {
+        throw new Error('UNIQUE constraint failed: equipment_reservation_slots');
+      }
+      state.equipmentReservationSlots.push({
+        id: state.nextEquipmentSlotId++,
+        reservation_id: Number(reservationId),
+        equipment_id: Number(equipmentId),
+        date,
+        slot,
+      });
+      return result([], 1);
+    }
+
+    if (
+      normalized ===
+      'UPDATE equipment_reservations SET time = ?, updated_at = ?, updated_by = ? WHERE id = ?'
+    ) {
+      const r = state.equipmentReservations.find((item) => item.id === Number(args[3]));
+      if (!r) return result([], 0);
+      r.time = args[0];
+      r.updated_at = args[1];
+      r.updated_by = args[2];
+      return result([], 1);
+    }
+
+    if (normalized === 'DELETE FROM equipment_reservation_slots WHERE reservation_id = ?') {
+      const before = state.equipmentReservationSlots.length;
+      state.equipmentReservationSlots = state.equipmentReservationSlots.filter(
+        (s) => s.reservation_id !== Number(args[0])
+      );
+      return result([], before - state.equipmentReservationSlots.length);
+    }
+
+    if (
+      normalized ===
+      'INSERT INTO equipment_reservation_cancellations (reservation_id, date, time, projector_id, speaker_id, teacher_id, cancelled_by, cancelled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ) {
+      state.equipmentCancellations.push({
+        id: state.nextEquipmentCancellationId++,
+        reservation_id: Number(args[0]),
+        date: args[1],
+        time: args[2],
+        projector_id: args[3],
+        speaker_id: args[4],
+        teacher_id: Number(args[5]),
+        cancelled_by: Number(args[6]),
+        cancelled_at: args[7],
+      });
+      return result([], 1);
+    }
+
+    if (normalized === 'DELETE FROM equipment_reservations WHERE id = ?') {
+      const id = Number(args[0]);
+      const before = state.equipmentReservations.length;
+      state.equipmentReservations = state.equipmentReservations.filter((r) => r.id !== id);
+      state.equipmentReservationSlots = state.equipmentReservationSlots.filter(
+        (s) => s.reservation_id !== id
+      );
+      return result([], before - state.equipmentReservations.length);
+    }
+
+    if (
+      normalized ===
+      'SELECT COUNT(*) AS total FROM equipment_reservations WHERE projector_id = ? OR speaker_id = ?'
+    ) {
+      const eqId = Number(args[0]);
+      const total = state.equipmentReservations.filter(
+        (r) => r.projector_id === eqId || r.speaker_id === eqId
+      ).length;
+      return result([{ total }]);
+    }
+
     throw new Error(`Unhandled SQL in integration test: ${normalized}`);
   }
 
@@ -422,6 +709,9 @@ function createDbMock() {
       reservations: JSON.parse(JSON.stringify(state.reservations)),
       reservationSlots: JSON.parse(JSON.stringify(state.reservationSlots)),
       cancellations: JSON.parse(JSON.stringify(state.cancellations)),
+      equipmentReservations: JSON.parse(JSON.stringify(state.equipmentReservations)),
+      equipmentReservationSlots: JSON.parse(JSON.stringify(state.equipmentReservationSlots)),
+      equipmentCancellations: JSON.parse(JSON.stringify(state.equipmentCancellations)),
     };
     return {
       execute,
@@ -430,6 +720,9 @@ function createDbMock() {
         state.reservations = snapshot.reservations;
         state.reservationSlots = snapshot.reservationSlots;
         state.cancellations = snapshot.cancellations;
+        state.equipmentReservations = snapshot.equipmentReservations;
+        state.equipmentReservationSlots = snapshot.equipmentReservationSlots;
+        state.equipmentCancellations = snapshot.equipmentCancellations;
       },
     };
   }
@@ -848,4 +1141,259 @@ test('salas endpoints require auth and support admin CRUD with reservation guard
     method: 'DELETE',
   });
   assert.equal(response.status, 200);
+});
+
+test('equipments endpoints enforce auth/admin CRUD, duplicate code, and reservation guard', async (t) => {
+  const dbMock = createDbMock();
+  db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
+  const server = app.listen(0);
+  t.after(() => {
+    server.close();
+    db.execute = originalExecute;
+    db.transaction = originalTransaction;
+  });
+
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const admin = createCookieClient(baseUrl);
+  const teacher = createCookieClient(baseUrl);
+
+  const unauthRes = await fetch(`${baseUrl}/api/equipments`);
+  assert.equal(unauthRes.status, 401);
+
+  await admin.request('/api/auth/login', {
+    method: 'POST',
+    json: { email: 'admin@example.com', password: 'AdminPass123' },
+  });
+  await teacher.request('/api/auth/login', {
+    method: 'POST',
+    json: { email: 'teacher@example.com', password: 'TeacherPass123' },
+  });
+
+  // Teacher cannot create equipment
+  let response = await teacher.request('/api/equipments', {
+    method: 'POST',
+    json: { code: 'P9', name: 'Projetor 9', type: 'projector' },
+  });
+  assert.equal(response.status, 403);
+
+  // Admin creates equipment
+  response = await admin.request('/api/equipments', {
+    method: 'POST',
+    json: { code: 'p5', name: 'Projetor 5', type: 'projector' },
+  });
+  assert.equal(response.status, 201);
+
+  // Duplicate code blocked (case-insensitive)
+  response = await admin.request('/api/equipments', {
+    method: 'POST',
+    json: { code: 'P5', name: 'Projetor Duplicado', type: 'projector' },
+  });
+  assert.equal(response.status, 409);
+
+  response = await admin.request('/api/equipments?type=projector');
+  assert.equal(response.status, 200);
+  const created = response.body.find((e) => e.code === 'P5');
+  assert.ok(created);
+
+  // Put P5 in maintenance
+  response = await admin.request(`/api/equipments/${created.id}`, {
+    method: 'PUT',
+    json: { code: 'P5', name: 'Projetor 5', type: 'projector', active: 0 },
+  });
+  assert.equal(response.status, 200);
+
+  // Active filter excludes P5
+  response = await teacher.request('/api/equipments?onlyActive=true&type=projector');
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.body.some((e) => e.code === 'P5'),
+    false
+  );
+
+  // Booking equipment in maintenance fails with 409
+  response = await teacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: { date: '2030-12-30', time: 'Aula 01', projectorId: created.id, speakerId: null },
+  });
+  assert.equal(response.status, 409);
+
+  // Reactivate, reserve, verify delete guard
+  await admin.request(`/api/equipments/${created.id}`, {
+    method: 'PUT',
+    json: { code: 'P5', name: 'Projetor 5', type: 'projector', active: 1 },
+  });
+  response = await teacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: { date: '2030-12-30', time: 'Aula 01', projectorId: created.id },
+  });
+  assert.equal(response.status, 201);
+
+  response = await admin.request(`/api/equipments/${created.id}`, { method: 'DELETE' });
+  assert.equal(response.status, 409);
+
+  // Deleting unreserved equipment succeeds
+  response = await admin.request('/api/equipments', {
+    method: 'POST',
+    json: { code: 'C9', name: 'Caixa Temporária', type: 'speaker' },
+  });
+  assert.equal(response.status, 201);
+  response = await admin.request('/api/equipments?type=speaker');
+  const tempSpeaker = response.body.find((e) => e.code === 'C9');
+  response = await admin.request(`/api/equipments/${tempSpeaker.id}`, { method: 'DELETE' });
+  assert.equal(response.status, 200);
+});
+
+test('equipment reservations support single/combined items, distinct concurrent bookings, conflicts, and ownership', async (t) => {
+  const dbMock = createDbMock();
+  db.execute = dbMock.execute;
+  db.transaction = dbMock.transaction;
+  const server = app.listen(0);
+  t.after(() => {
+    server.close();
+    db.execute = originalExecute;
+    db.transaction = originalTransaction;
+  });
+
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const admin = createCookieClient(baseUrl);
+  const teacher = createCookieClient(baseUrl);
+  const otherTeacher = createCookieClient(baseUrl);
+
+  await admin.request('/api/auth/login', {
+    method: 'POST',
+    json: { email: 'admin@example.com', password: 'AdminPass123' },
+  });
+  await teacher.request('/api/auth/login', {
+    method: 'POST',
+    json: { email: 'teacher@example.com', password: 'TeacherPass123' },
+  });
+
+  await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Other Teacher',
+      email: 'other.eq@example.com',
+      password: 'OtherPass123',
+    }),
+  });
+  const otherUser = dbMock.state.users.find((u) => u.email === 'other.eq@example.com');
+  await admin.request(`/api/users/approve/${otherUser.id}`, {
+    method: 'PUT',
+  });
+  await otherTeacher.request('/api/auth/login', {
+    method: 'POST',
+    json: { email: 'other.eq@example.com', password: 'OtherPass123' },
+  });
+
+  // Neither projector nor speaker -> 400
+  let response = await teacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: { date: '2030-12-30', time: 'Aula 01', projectorId: null, speakerId: null },
+  });
+  assert.equal(response.status, 400);
+
+  // Wrong type (speaker id passed as projectorId) -> 400
+  response = await teacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: { date: '2030-12-30', time: 'Aula 01', projectorId: 3 },
+  });
+  assert.equal(response.status, 400);
+
+  // Teacher books P1 + C1 for Aula 01 and Aula 02 -> 201
+  response = await teacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: {
+      date: '2030-12-30',
+      time: 'Aula 01, Aula 02',
+      projectorId: 1,
+      speakerId: 3,
+    },
+  });
+  assert.equal(response.status, 201);
+
+  // Other teacher books DIFFERENT projector (P2) only on same Aula 01 -> 201
+  response = await otherTeacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: {
+      date: '2030-12-30',
+      time: 'Aula 01',
+      projectorId: 2,
+      speakerId: null,
+    },
+  });
+  assert.equal(response.status, 201);
+
+  // Teacher books speaker only (C2) on Aula 03 -> 201
+  response = await teacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: {
+      date: '2030-12-30',
+      time: 'Aula 03',
+      projectorId: null,
+      speakerId: 4,
+    },
+  });
+  assert.equal(response.status, 201);
+
+  // Conflict: same projector (P1) on Aula 01 -> 409
+  response = await otherTeacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: {
+      date: '2030-12-30',
+      time: 'Aula 01',
+      projectorId: 1,
+    },
+  });
+  assert.equal(response.status, 409);
+
+  // Listing by date returns all 3 with joined codes and teacher names
+  response = await teacher.request('/api/equipment_reservations?date=2030-12-30');
+  assert.equal(response.status, 200);
+  assert.equal(response.body.length, 3);
+  const first = response.body.find((r) => r.projectorCode === 'P1');
+  assert.equal(first.speakerCode, 'C1');
+  assert.equal(first.teacherName, 'Teacher User');
+
+  // Listing mine=true returns only teacher's 2 reservations
+  response = await teacher.request('/api/equipment_reservations?date=2030-12-30&mine=true');
+  assert.equal(response.status, 200);
+  assert.equal(response.body.length, 2);
+
+  // Other teacher cannot update or delete teacher's reservation
+  response = await otherTeacher.request(`/api/equipment_reservations/${first.id}`, {
+    method: 'PUT',
+    json: { time: 'Aula 01' },
+  });
+  assert.equal(response.status, 403);
+  response = await otherTeacher.request(`/api/equipment_reservations/${first.id}`, {
+    method: 'DELETE',
+  });
+  assert.equal(response.status, 403);
+
+  // Owner partially cancels Aula 02 (keeps Aula 01)
+  response = await teacher.request(`/api/equipment_reservations/${first.id}`, {
+    method: 'PUT',
+    json: { time: 'Aula 01' },
+  });
+  assert.equal(response.status, 200);
+
+  // Now Aula 02 with P1 is free again
+  response = await otherTeacher.request('/api/equipment_reservations', {
+    method: 'POST',
+    json: {
+      date: '2030-12-30',
+      time: 'Aula 02',
+      projectorId: 1,
+    },
+  });
+  assert.equal(response.status, 201);
+
+  // Admin can delete teacher's reservation and record cancellation audit
+  response = await admin.request(`/api/equipment_reservations/${first.id}`, {
+    method: 'DELETE',
+  });
+  assert.equal(response.status, 200);
+  assert.equal(dbMock.state.equipmentCancellations.length, 1);
 });

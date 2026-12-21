@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { compareVersions, getAndroidAppPolicy } = require('../config/appConfig');
+const {
+  compareVersions,
+  frontendAppPath,
+  frontendOrigin,
+  getAllowedOrigins,
+  getAndroidAppPolicy,
+  onlabUrl,
+} = require('../config/appConfig');
 const { hasTimeConflict, normalizeReservationTimes } = require('../utils/reservationUtils');
 const { escapeHtml } = require('../services/emailService');
 
@@ -27,5 +34,13 @@ describe('Backend smoke tests', () => {
       '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;'
     );
     expect(escapeHtml("D'Angelo & Co.")).toBe('D&#39;Angelo &amp; Co.');
+  });
+
+  it('builds On Lab URL under /onlab while keeping CORS allowed origins pure', () => {
+    expect(frontendAppPath).toBe('/onlab');
+    expect(onlabUrl).toBe(`${frontendOrigin}/onlab`);
+    const origins = getAllowedOrigins();
+    expect(origins).toContain(frontendOrigin);
+    expect(origins.every((origin) => !origin.endsWith('/onlab'))).toBe(true);
   });
 });

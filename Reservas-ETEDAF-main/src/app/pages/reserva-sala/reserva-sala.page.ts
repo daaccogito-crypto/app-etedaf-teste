@@ -47,7 +47,7 @@ export class ReservaSalaPage implements OnInit {
   }
 
   selecionarSala(id: number, nome: string) {
-    this.router.navigateByUrl(`/home/reserva-sala/${id}/calendario`, { state: { nome } });
+    this.router.navigateByUrl(`/onlab/home/reserva-sala/${id}/calendario`, { state: { nome } });
   }
 
   voltar() {

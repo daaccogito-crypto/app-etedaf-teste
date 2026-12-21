@@ -10,6 +10,8 @@ const pinoHttp = require('pino-http');
 
 const authRoutes = require('./routes/authRoutes');
 const classReservationsRoutes = require('./routes/class_reservationsRoutes');
+const equipmentReservationsRoutes = require('./routes/equipmentReservationsRoutes');
+const equipmentsRoutes = require('./routes/equipmentsRoutes');
 const salasRoutes = require('./routes/salasRoutes');
 const userRoutes = require('./routes/userRoutes');
 const { getAllowedOrigins, getAndroidAppPolicy, port } = require('./config/appConfig');
@@ -54,6 +56,8 @@ app.use(
 
 app.use('/api/auth', authRoutes);
 app.use('/api/class_reservations', classReservationsRoutes);
+app.use('/api/equipments', equipmentsRoutes);
+app.use('/api/equipment_reservations', equipmentReservationsRoutes);
 app.use('/api/salas', salasRoutes);
 app.use('/api/users', userRoutes);
 

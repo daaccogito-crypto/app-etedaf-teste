@@ -27,6 +27,13 @@ const routes: Routes = [
     loadChildren: () =>
       import('./gerenciar-salas/gerenciar-salas.module').then((m) => m.GerenciarSalasPageModule),
   },
+  {
+    path: 'gerenciar-equipamentos',
+    loadChildren: () =>
+      import('./gerenciar-equipamentos/gerenciar-equipamentos.module').then(
+        (m) => m.GerenciarEquipamentosPageModule
+      ),
+  },
 ];
 
 @NgModule({

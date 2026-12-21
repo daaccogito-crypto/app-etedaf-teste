@@ -1,0 +1,114 @@
+.equipment-shell {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 2rem;
+}
+
+.calendar-panel {
+  padding: 1rem;
+}
+
+.section-label {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  color: #1e293b;
+  text-align: center;
+}
+
+.calendar-field {
+  --background: transparent;
+  --inner-padding-end: 0;
+  --padding-start: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.selected-date {
+  padding: 1.25rem;
+  background-color: #f0f8ff;
+  border: 1px solid #d1e7ff;
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #1463a5;
+  }
+
+  .date-value {
+    margin: 0.4rem 0 1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0b3c66;
+  }
+}
+
+.loading-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  color: #334155;
+  font-size: 0.9rem;
+}
+
+.buttons-container {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.schedule-panel {
+  padding: 1rem;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+    color: #00569d;
+    text-align: center;
+  }
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  max-height: 420px;
+  overflow-y: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  color: #0f172a;
+  background: #ffffff;
+
+  th,
+  td {
+    padding: 0.6rem 0.65rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #00569d;
+    color: #ffffff;
+    font-weight: 600;
+    z-index: 1;
+  }
+
+  tbody tr.is-reserved {
+    background: #eef6ff;
+    font-weight: 500;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}

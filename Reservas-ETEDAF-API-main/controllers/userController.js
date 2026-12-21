@@ -1,6 +1,6 @@
 const userRepository = require('../repositories/userRepository');
 const { sendAccountStatusEmail } = require('../services/emailService');
-const { frontendUrl } = require('../config/appConfig');
+const { onlabUrl } = require('../config/appConfig');
 const { toPublicTeacher, toSafeUser } = require('../utils/userSerializers');
 
 const MIN_APPROVED_ADMINS = 2;
@@ -35,7 +35,7 @@ exports.approveUser = async (req, res) => {
       to: user.email,
       name: user.name,
       approved: true,
-      loginUrl: `${frontendUrl}/login`,
+      loginUrl: `${onlabUrl}/login`,
     });
 
     return res.status(200).json({ message: 'Usuário aprovado com sucesso' });
@@ -75,7 +75,7 @@ exports.rejectUser = async (req, res) => {
       to: user.email,
       name: user.name,
       approved: false,
-      loginUrl: `${frontendUrl}/login`,
+      loginUrl: `${onlabUrl}/login`,
     });
 
     return res.status(200).json({ message: 'Usuário rejeitado com sucesso' });

@@ -17,14 +17,14 @@ export class AdminGuard implements CanActivate {
     return this.authService.ensureCurrentUser().pipe(
       map((user) => {
         if (user?.role !== 'admin') {
-          this.router.navigate(['/home']);
+          this.router.navigate(['/onlab/home']);
           return false;
         }
 
         return true;
       }),
       catchError(() => {
-        this.router.navigate(['/home']);
+        this.router.navigate(['/onlab/home']);
         return of(false);
       })
     );

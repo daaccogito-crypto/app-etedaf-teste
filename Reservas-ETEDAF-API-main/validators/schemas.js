@@ -97,14 +97,70 @@ const salaSchema = z.object({
     .default(null),
 });
 
+const equipmentSchema = z.object({
+  code: z
+    .string({ required_error: 'Código do equipamento é obrigatório.' })
+    .trim()
+    .min(2, 'Código deve ter ao menos 2 caracteres.')
+    .max(20, 'Código muito longo.')
+    .transform((v) => v.toUpperCase()),
+  name: z
+    .string({ required_error: 'Nome do equipamento é obrigatório.' })
+    .trim()
+    .min(2, 'Nome do equipamento deve ter ao menos 2 caracteres.')
+    .max(100, 'Nome do equipamento muito longo.'),
+  type: z.enum(['projector', 'speaker'], { message: 'Tipo de equipamento inválido.' }),
+  active: z
+    .union([z.literal(0), z.literal(1), z.boolean()])
+    .transform((v) => (v ? 1 : 0))
+    .optional()
+    .default(1),
+  description: z
+    .string()
+    .trim()
+    .max(250, 'Descrição muito longa.')
+    .nullable()
+    .optional()
+    .default(null),
+});
+
+const optionalPositiveId = z.preprocess(
+  (v) => (v === '' || v === undefined || v === null ? null : v),
+  z.union([z.null(), z.coerce.number().int().positive('Equipamento inválido.')])
+);
+
+const createEquipmentReservationSchema = z
+  .object({
+    date: z
+      .string({ required_error: 'Data é obrigatória.' })
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Data deve estar no formato YYYY-MM-DD.'),
+    time: z
+      .string({ required_error: 'Horário é obrigatório.' })
+      .trim()
+      .min(1, 'Selecione ao menos um horário.'),
+    projectorId: optionalPositiveId.optional().default(null),
+    speakerId: optionalPositiveId.optional().default(null),
+    createdAt: z.string().trim().max(40).optional(),
+  })
+  .refine((data) => Boolean(data.projectorId || data.speakerId), {
+    message: 'Selecione ao menos um projetor ou uma caixa de som.',
+  });
+
+const updateEquipmentReservationSchema = z.object({
+  time: z.string({ required_error: 'Horário é obrigatório.' }).trim().min(1, 'Horário inválido.'),
+});
+
 module.exports = {
   changeRoleSchema,
+  createEquipmentReservationSchema,
   createReservationSchema,
+  equipmentSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
   resetPasswordSchema,
   salaSchema,
+  updateEquipmentReservationSchema,
   updateReservationSchema,
   updateUserSchema,
 };

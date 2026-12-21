@@ -1,0 +1,94 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" aria-label="Voltar" (click)="voltar()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Gerenciar Equipamentos</ion-title>
+    <app-logout-button slot="end"></app-logout-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-shell">
+    <section class="page-hero">
+      <p class="eyebrow">Administração</p>
+      <h1>Projetores e Caixas de Som</h1>
+      <p>Cadastre equipamentos, coloque itens em manutenção ou remova itens sem reservas.</p>
+    </section>
+
+    <div class="surface-panel ion-padding ion-margin-bottom form-panel">
+      <ion-item>
+        <ion-label position="stacked">Tipo</ion-label>
+        <ion-select [(ngModel)]="novoTipo" aria-label="Tipo de equipamento">
+          <ion-select-option value="projector">Projetor</ion-select-option>
+          <ion-select-option value="speaker">Caixa de Som</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-label position="floating">Código (ex.: P5, C4)</ion-label>
+        <ion-input [(ngModel)]="novoCodigo" placeholder="Ex.: P5"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="floating">Nome do equipamento</ion-label>
+        <ion-input [(ngModel)]="novoNome" placeholder="Ex.: Projetor 5"></ion-input>
+      </ion-item>
+      <ion-button
+        class="ion-margin-top"
+        expand="block"
+        [disabled]="isSaving || novoCodigo.trim().length < 2 || novoNome.trim().length < 2"
+        (click)="criarEquipamento()"
+      >
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+        Cadastrar Equipamento
+      </ion-button>
+    </div>
+
+    @if (isLoading) {
+    <div class="empty-state surface-panel">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Carregando equipamentos...</p>
+    </div>
+    } @if (!isLoading && errorMessage) {
+    <div class="empty-state surface-panel">
+      <p>{{ errorMessage }}</p>
+      <ion-button size="small" (click)="carregarEquipamentos()">Tentar novamente</ion-button>
+    </div>
+    } @if (!isLoading && !errorMessage) { @if (equipamentos.length > 0) {
+    <div class="equipments-list">
+      @for (eq of equipamentos; track eq.id) {
+      <article class="equipment-card surface-panel">
+        <div class="equipment-info">
+          <span class="type-badge" [class.is-speaker]="eq.type === 'speaker'">
+            {{ tipoLabel(eq.type) }}
+          </span>
+          <h2>{{ eq.code }} — {{ eq.name }}</h2>
+          <p class="status-text">
+            Status: <strong>{{ (eq.active ?? 1) === 1 ? 'Ativo' : 'Em manutenção' }}</strong>
+          </p>
+        </div>
+        <div class="actions">
+          <ion-button
+            size="small"
+            fill="outline"
+            [color]="(eq.active ?? 1) === 1 ? 'warning' : 'success'"
+            (click)="alternarManutencao(eq)"
+          >
+            {{ (eq.active ?? 1) === 1 ? 'Manutenção' : 'Ativar' }}
+          </ion-button>
+          <ion-button size="small" fill="outline" (click)="editarEquipamento(eq)"
+            >Editar</ion-button
+          >
+          <ion-button size="small" color="danger" fill="outline" (click)="excluirEquipamento(eq)">
+            Excluir
+          </ion-button>
+        </div>
+      </article>
+      }
+    </div>
+    } @else {
+    <div class="empty-state surface-panel">
+      <p>Nenhum equipamento cadastrado.</p>
+    </div>
+    } }
+  </div>
+</ion-content>

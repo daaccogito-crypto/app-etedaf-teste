@@ -1,0 +1,49 @@
+.equipments-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.equipment-card {
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.equipment-info {
+  h2 {
+    margin: 0.25rem 0 0;
+    font-size: 1.05rem;
+  }
+
+  .status-text {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.type-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+
+  &.is-speaker {
+    background: #ede9fe;
+    color: #5b21b6;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

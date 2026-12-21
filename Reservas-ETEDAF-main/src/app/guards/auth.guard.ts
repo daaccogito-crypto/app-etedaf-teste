@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
@@ -13,12 +13,12 @@ export class AuthGuard implements CanActivate {
     private router: Router
   ) {}
 
-  canActivate(): Observable<boolean> {
+  canActivate(_route?: ActivatedRouteSnapshot, state?: RouterStateSnapshot): Observable<boolean> {
     return this.authService.ensureCurrentUser().pipe(
       map((user) => {
         if (!user) {
-          this.router.navigate(['/login'], {
-            queryParams: { redirect: this.router.url },
+          this.router.navigate(['/onlab/login'], {
+            queryParams: { redirect: state?.url || this.router.url },
           });
           return false;
         }
@@ -26,7 +26,7 @@ export class AuthGuard implements CanActivate {
         return true;
       }),
       catchError(() => {
-        this.router.navigate(['/login']);
+        this.router.navigate(['/onlab/login']);
         return of(false);
       })
     );

@@ -28,23 +28,56 @@ async function seed() {
     console.log('Users table already populated, skipping user seed.');
   }
 
-  const existingClasses = await db.execute('SELECT COUNT(*) AS total FROM classes');
-  if (Number(existingClasses.rows[0]?.total || 0) === 0) {
-    const initialRooms = [
-      ['LabMóvel', 'Laboratório móvel com notebooks'],
-      ['Laboratório de Informática', 'Computadores de mesa e projetor'],
-      ['Auditório', 'Espaço para apresentações e palestras'],
-    ];
+  const initialRooms = [
+    ['LabMóvel', 'Laboratório móvel com notebooks'],
+    ['Laboratório de Informática', 'Computadores de mesa e projetor'],
+    ['Auditório', 'Espaço para apresentações e palestras'],
+    ['Espaço CRIA', 'Espaço de inovação e projetos'],
+    ['Laboratório de Ciências', 'Laboratório para aulas práticas de ciências'],
+    ['Segurança do Trabalho', 'Sala/laboratório técnico de Segurança do Trabalho'],
+  ];
 
-    for (const [name, description] of initialRooms) {
+  let addedRooms = 0;
+  for (const [name, description] of initialRooms) {
+    const existing = await db.execute({
+      sql: 'SELECT id FROM classes WHERE name = ?',
+      args: [name],
+    });
+    if (existing.rows.length === 0) {
       await db.execute({
         sql: 'INSERT INTO classes (name, active, description) VALUES (?, 1, ?)',
         args: [name, description],
       });
+      addedRooms += 1;
     }
-    console.log('Seeded initial rooms.');
+  }
+  if (addedRooms > 0) {
+    console.log(`Seeded ${addedRooms} initial room(s).`);
   } else {
-    console.log('Classes table already populated, skipping room seed.');
+    console.log('Initial rooms already populated, skipping room seed.');
+  }
+
+  const existingEquipments = await db.execute('SELECT COUNT(*) AS total FROM equipments');
+  if (Number(existingEquipments.rows[0]?.total || 0) === 0) {
+    const initialEquipments = [
+      ['P1', 'Projetor 1', 'projector', 'Projetor multimídia 1'],
+      ['P2', 'Projetor 2', 'projector', 'Projetor multimídia 2'],
+      ['P3', 'Projetor 3', 'projector', 'Projetor multimídia 3'],
+      ['P4', 'Projetor 4', 'projector', 'Projetor multimídia 4'],
+      ['C1', 'Caixa de Som 1', 'speaker', 'Caixa de som portátil 1'],
+      ['C2', 'Caixa de Som 2', 'speaker', 'Caixa de som portátil 2'],
+      ['C3', 'Caixa de Som 3', 'speaker', 'Caixa de som portátil 3'],
+    ];
+
+    for (const [code, name, type, description] of initialEquipments) {
+      await db.execute({
+        sql: 'INSERT INTO equipments (code, name, type, active, description) VALUES (?, ?, ?, 1, ?)',
+        args: [code, name, type, description],
+      });
+    }
+    console.log('Seeded initial equipments.');
+  } else {
+    console.log('Equipments table already populated, skipping equipment seed.');
   }
 }
 

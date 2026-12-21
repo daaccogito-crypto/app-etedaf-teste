@@ -1,0 +1,74 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Cancelar Reservas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">Fechar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="modal-date-banner">
+    <span class="label">Data selecionada</span>
+    <strong>{{ formattedDate }}</strong>
+  </div>
+
+  @if (cancelableReservations.length === 0) {
+    <div class="empty-state surface-panel">
+      <p>
+        @if (isAdmin) {
+          Nenhuma reserva de equipamento encontrada para esta data.
+        } @else {
+          Você não possui reservas de equipamentos para cancelar nesta data.
+        }
+      </p>
+    </div>
+  } @else {
+    <div class="cancel-list">
+      @for (reserva of cancelableReservations; track reserva.id) {
+        <article class="cancel-card surface-panel">
+          <div class="cancel-card-info">
+            <h3>{{ getEquipmentLabel(reserva) }}</h3>
+            @if (isAdmin && reserva.teacherName) {
+              <p><strong>Professor:</strong> {{ reserva.teacherName }}</p>
+            }
+            <p><strong>Aulas reservadas:</strong> {{ reserva.time }}</p>
+          </div>
+
+          @if (getSlots(reserva).length > 1) {
+            <ion-item class="select-item">
+              <ion-label position="stacked">Aulas para cancelar</ion-label>
+              <ion-select
+                [(ngModel)]="selectedSlotsByReservation[reserva.id]"
+                [multiple]="true"
+                placeholder="Selecione as aulas"
+              >
+                @for (slot of getSlots(reserva); track slot) {
+                  <ion-select-option [value]="slot">{{ slot }}</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+          }
+
+          <ion-button
+            expand="block"
+            color="danger"
+            fill="outline"
+            [disabled]="!canCancel(reserva)"
+            (click)="cancelarReserva(reserva)"
+          >
+            @if (processingId === reserva.id) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <span>
+                {{
+                  getSlots(reserva).length > 1 ? 'Cancelar aulas selecionadas' : 'Cancelar reserva'
+                }}
+              </span>
+            }
+          </ion-button>
+        </article>
+      }
+    </div>
+  }
+</ion-content>

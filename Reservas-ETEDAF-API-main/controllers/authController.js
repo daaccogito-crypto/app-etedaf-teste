@@ -12,11 +12,11 @@ const {
 } = require('../services/tokenService');
 const { sendPasswordResetEmail } = require('../services/emailService');
 const {
-  frontendUrl,
   getAccessTokenClearCookieOptions,
   getAccessTokenCookieOptions,
   getRefreshTokenClearCookieOptions,
   jwtResetSecret,
+  onlabUrl,
 } = require('../config/appConfig');
 const { createPasswordFingerprint } = require('../utils/tokenUtils');
 const { toSafeUser } = require('../utils/userSerializers');
@@ -165,7 +165,7 @@ async function forgotPassword(req, res) {
     }
 
     const resetToken = signPasswordResetToken(user);
-    const resetLink = `${frontendUrl}/reset-password?token=${resetToken}`;
+    const resetLink = `${onlabUrl}/reset-password?token=${resetToken}`;
 
     await sendPasswordResetEmail({ to: email, resetLink });
 

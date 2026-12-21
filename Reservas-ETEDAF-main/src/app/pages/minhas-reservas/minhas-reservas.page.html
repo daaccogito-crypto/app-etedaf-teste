@@ -13,8 +13,17 @@
     <section class="page-hero">
       <p class="eyebrow">Meus agendamentos</p>
       <h1>Minhas Reservas</h1>
-      <p>Acompanhe rapidamente todas as suas reservas e cancele horários com um toque.</p>
+      <p>Acompanhe rapidamente suas reservas de salas e equipamentos e cancele com um toque.</p>
     </section>
+
+    <ion-segment [(ngModel)]="activeSegment" class="reservas-segment">
+      <ion-segment-button value="salas">
+        <ion-label>Salas ({{ reservas.length }})</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="equipamentos">
+        <ion-label>Equipamentos ({{ reservasEquipamentos.length }})</ion-label>
+      </ion-segment-button>
+    </ion-segment>
 
     @if (isLoading) {
     <div class="empty-state surface-panel">
@@ -26,9 +35,9 @@
       <p>{{ errorMessage }}</p>
       <ion-button size="small" (click)="carregarMinhasReservas()">Tentar novamente</ion-button>
     </div>
-    } @if (!isLoading && !errorMessage) { @if (reservas.length > 0) {
+    } @if (!isLoading && !errorMessage && activeSegment === 'salas') { @if (reservas.length > 0) {
     <div class="reservation-list">
-      @for (reserva of reservas; track reserva) {
+      @for (reserva of reservas; track reserva.id) {
       <article class="reservation-card surface-panel">
         <div class="reservation-info">
           <h2>{{ reserva.className || ('Sala #' + reserva.classId) }}</h2>
@@ -51,7 +60,41 @@
     </div>
     } @else {
     <div class="empty-state surface-panel">
-      <p>Você ainda não possui reservas cadastradas.</p>
+      <p>Você ainda não possui reservas de salas cadastradas.</p>
+    </div>
+    } } @if (!isLoading && !errorMessage && activeSegment === 'equipamentos') { @if
+    (reservasEquipamentos.length > 0) {
+    <div class="reservation-list">
+      @for (reserva of reservasEquipamentos; track reserva.id) {
+      <article class="reservation-card surface-panel">
+        <div class="reservation-info">
+          <h2>{{ getEquipmentTitle(reserva) }}</h2>
+          <p>
+            <strong>Data:</strong> {{ formatarData(reserva.date) }} · <strong>Horários:</strong> {{
+            reserva.time }}
+          </p>
+          <p>
+            <strong>Projetor:</strong>
+            {{ reserva.projectorCode || reserva.projectorName || '-' }} ·
+            <strong>Caixa de som:</strong>
+            {{ reserva.speakerCode || reserva.speakerName || '-' }}
+          </p>
+        </div>
+        <ion-button
+          color="danger"
+          fill="outline"
+          size="small"
+          (click)="cancelarReservaEquipamento(reserva)"
+        >
+          <ion-icon slot="start" name="trash-outline"></ion-icon>
+          Cancelar
+        </ion-button>
+      </article>
+      }
+    </div>
+    } @else {
+    <div class="empty-state surface-panel">
+      <p>Você ainda não possui reservas de equipamentos cadastradas.</p>
     </div>
     } }
   </div>

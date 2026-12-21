@@ -1,0 +1,101 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Reservar Equipamentos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()" [disabled]="isSaving">Fechar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="modal-date-banner">
+    <span class="label">Data selecionada</span>
+    <strong>{{ formattedDate }}</strong>
+  </div>
+
+  <p class="helper-text">
+    Escolha uma ou mais aulas e selecione um projetor, uma caixa de som ou ambos.
+  </p>
+
+  <ion-item class="field-item">
+    <ion-label position="stacked" for="eqAulasSelect">Aulas</ion-label>
+    <ion-select
+      id="eqAulasSelect"
+      name="eqAulasSelect"
+      [(ngModel)]="aulasSelecionadas"
+      (ionChange)="onAulasChange()"
+      [multiple]="true"
+      placeholder="Selecione as aulas"
+    >
+      @for (aula of aulasDisponiveis; track aula) {
+        <ion-select-option [value]="aula">{{ aula }}</ion-select-option>
+      }
+    </ion-select>
+  </ion-item>
+
+  @if (aulasSelecionadas.length > 0) {
+    <ion-item class="field-item">
+      <ion-label position="stacked" for="eqProjectorSelect">Projetor multimídia</ion-label>
+      <ion-select
+        id="eqProjectorSelect"
+        name="eqProjectorSelect"
+        [ngModel]="selectedProjectorId"
+        (ngModelChange)="onProjectorChange($event)"
+        placeholder="Nenhum"
+      >
+        <ion-select-option [value]="null">Nenhum</ion-select-option>
+        @for (proj of projetores; track proj.id) {
+          <ion-select-option [value]="proj.id" [disabled]="isEquipmentUnavailable(proj.id)">
+            {{ proj.code }} — {{ proj.name }}
+            @if (isEquipmentUnavailable(proj.id)) {
+              (Indisponível)
+            }
+          </ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <ion-item class="field-item">
+      <ion-label position="stacked" for="eqSpeakerSelect">Caixa de som</ion-label>
+      <ion-select
+        id="eqSpeakerSelect"
+        name="eqSpeakerSelect"
+        [ngModel]="selectedSpeakerId"
+        (ngModelChange)="onSpeakerChange($event)"
+        placeholder="Nenhum"
+      >
+        <ion-select-option [value]="null">Nenhum</ion-select-option>
+        @for (caixa of caixasSom; track caixa.id) {
+          <ion-select-option [value]="caixa.id" [disabled]="isEquipmentUnavailable(caixa.id)">
+            {{ caixa.code }} — {{ caixa.name }}
+            @if (isEquipmentUnavailable(caixa.id)) {
+              (Indisponível)
+            }
+          </ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <section class="summary-card" aria-label="Resumo da reserva">
+      <h3>Resumo da seleção</h3>
+      <p><strong>Aulas:</strong> {{ aulasSelecionadas.join(', ') }}</p>
+      <p><strong>Projetor:</strong> {{ selectedProjectorLabel }}</p>
+      <p><strong>Caixa de som:</strong> {{ selectedSpeakerLabel }}</p>
+    </section>
+
+    <ion-button
+      id="confirmarReservaEquipamentoBtn"
+      expand="block"
+      color="success"
+      class="confirm-btn"
+      [disabled]="!canConfirm"
+      (click)="confirmar()"
+    >
+      @if (isSaving) {
+        <ion-spinner name="crescent"></ion-spinner>
+      } @else {
+        <span>Confirmar agendamento</span>
+      }
+    </ion-button>
+  }
+</ion-content>

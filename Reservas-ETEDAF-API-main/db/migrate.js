@@ -32,6 +32,8 @@ async function migrate() {
   await ensureColumn('classes', 'description', 'TEXT');
   await ensureColumn('class_reservations', 'updated_at', 'TEXT');
   await ensureColumn('class_reservations', 'updated_by', 'INTEGER');
+  await ensureColumn('equipments', 'active', 'INTEGER NOT NULL DEFAULT 1');
+  await ensureColumn('equipments', 'description', 'TEXT');
 
   console.log('Database migration completed successfully.');
 }

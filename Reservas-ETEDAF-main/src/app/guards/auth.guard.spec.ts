@@ -33,12 +33,14 @@ describe('AuthGuard', () => {
     });
   });
 
-  it('redirects to login when there is no authenticated user', (done) => {
+  it('redirects to /onlab/login when there is no authenticated user', (done) => {
     authServiceMock.ensureCurrentUser.and.returnValue(of(null));
 
     guard.canActivate().subscribe((allowed) => {
       expect(allowed).toBeFalse();
-      expect(router.navigate).toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith(['/onlab/login'], {
+        queryParams: { redirect: router.url },
+      });
       done();
     });
   });

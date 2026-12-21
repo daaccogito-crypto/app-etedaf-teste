@@ -2,7 +2,7 @@
   "name": "On Lab — Reservas ETEDAF",
   "short_name": "On Lab",
   "description": "Sistema de reserva de laboratórios e salas da ETEDAF.",
-  "start_url": "/",
+  "start_url": "/onlab/login",
   "display": "standalone",
   "background_color": "#00569d",
   "theme_color": "#00569d",

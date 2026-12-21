@@ -15,6 +15,9 @@ const DEFAULT_LOCAL_ORIGINS = [
 
 const isProduction = process.env.NODE_ENV === 'production';
 const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:8100';
+const frontendOrigin = normalizeOrigin(frontendUrl);
+const frontendAppPath = normalizeBasePath(process.env.FRONTEND_APP_PATH ?? '/onlab');
+const onlabUrl = `${frontendOrigin}${frontendAppPath}`;
 const jwtSecret = process.env.JWT_SECRET;
 const jwtResetSecret = process.env.JWT_RESET_SECRET || jwtSecret;
 const jwtExpiresIn = process.env.JWT_EXPIRES_IN || '15m';
@@ -29,6 +32,32 @@ const androidStoreUrl =
 const androidUpdateMessage =
   process.env.ANDROID_UPDATE_MESSAGE ||
   'Uma nova versão do aplicativo está disponível. Atualize para continuar usando o sistema.';
+
+function normalizeOrigin(url) {
+  if (!url || typeof url !== 'string') {
+    return '';
+  }
+
+  const trimmed = url.trim();
+  try {
+    return new URL(trimmed).origin;
+  } catch {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
+
+function normalizeBasePath(value) {
+  if (!value || typeof value !== 'string') {
+    return '';
+  }
+
+  const trimmed = value.trim().replace(/\/+$/, '');
+  if (!trimmed || trimmed === '/') {
+    return '';
+  }
+
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+}
 
 function durationToMs(duration, fallbackMs) {
   if (!duration || typeof duration !== 'string') {
@@ -54,7 +83,7 @@ function durationToMs(duration, fallbackMs) {
 }
 
 function getAllowedOrigins() {
-  return [...new Set([frontendUrl, ...DEFAULT_LOCAL_ORIGINS].filter(Boolean))];
+  return [...new Set([frontendOrigin, ...DEFAULT_LOCAL_ORIGINS].filter(Boolean))];
 }
 
 function normalizeVersion(version) {
@@ -141,6 +170,8 @@ module.exports = {
   androidStoreUrl,
   androidUpdateMessage,
   compareVersions,
+  frontendAppPath,
+  frontendOrigin,
   frontendUrl,
   getAccessTokenClearCookieOptions,
   getAccessTokenCookieOptions,
@@ -152,6 +183,7 @@ module.exports = {
   jwtExpiresIn,
   jwtResetSecret,
   jwtSecret,
+  onlabUrl,
   port: Number(process.env.PORT) || 5000,
   refreshTokenExpiresIn,
   refreshTokenTtlMs,

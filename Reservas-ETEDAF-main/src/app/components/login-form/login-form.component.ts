@@ -30,14 +30,14 @@ export class LoginFormComponent {
   private getSafeRedirectUrl(): string {
     const rawRedirect = this.route?.snapshot?.queryParamMap?.get('redirect') || '';
     if (
-      rawRedirect.startsWith('/') &&
+      rawRedirect.startsWith('/onlab/') &&
       !rawRedirect.startsWith('//') &&
-      !rawRedirect.startsWith('/login')
+      !rawRedirect.startsWith('/onlab/login')
     ) {
       return rawRedirect;
     }
 
-    return '/home';
+    return '/onlab/home';
   }
 
   onSubmit() {

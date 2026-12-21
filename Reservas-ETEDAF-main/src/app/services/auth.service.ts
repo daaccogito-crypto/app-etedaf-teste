@@ -124,7 +124,7 @@ export class AuthService {
   clearSession(redirectToLogin = true) {
     this.setCurrentUser(null);
     if (redirectToLogin) {
-      this.router.navigate(['/login']);
+      this.router.navigate(['/onlab/login']);
     }
   }
 

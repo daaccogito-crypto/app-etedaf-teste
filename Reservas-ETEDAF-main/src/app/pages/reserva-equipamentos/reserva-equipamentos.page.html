@@ -1,0 +1,109 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" aria-label="Voltar" (click)="voltar()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Reserva de Equipamentos</ion-title>
+    <app-logout-button slot="end"></app-logout-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-shell equipment-shell">
+    <section class="page-hero">
+      <p class="eyebrow">Agendamento</p>
+      <h1>Reserva de Equipamentos</h1>
+      <p>Escolha uma data para reservar ou consultar projetores e caixas de som.</p>
+    </section>
+
+    <section class="calendar-panel surface-panel">
+      <p class="section-label">Escolha uma data dentro da semana disponível</p>
+      <ion-item class="calendar-field">
+        <ion-datetime
+          id="dataEquipamento"
+          name="dataEquipamento"
+          [min]="minDate"
+          [max]="maxDate"
+          [presentation]="'date'"
+          [(ngModel)]="selectedDate"
+          (ionChange)="onDateSelected($event)"
+        ></ion-datetime>
+      </ion-item>
+    </section>
+
+    @if (selectedDate) {
+    <section #selectedDatePanel class="selected-date surface-panel">
+      <h2>Data selecionada</h2>
+      <p class="date-value">{{ selectedDate | date: 'dd/MM/yyyy' }}</p>
+
+      @if (isLoadingDay) {
+      <div class="loading-inline">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Atualizando disponibilidade...</span>
+      </div>
+      }
+
+      <div class="buttons-container">
+        <ion-button
+          id="btnEscolherAulasEq"
+          expand="block"
+          [disabled]="isLoadingDay"
+          (click)="abrirModalReserva()"
+        >
+          Escolher aulas
+        </ion-button>
+        <ion-button
+          id="btnCancelarReservasEq"
+          expand="block"
+          color="danger"
+          fill="outline"
+          [disabled]="isLoadingDay"
+          (click)="abrirModalCancelamento()"
+        >
+          Cancelar reservas
+        </ion-button>
+        <ion-button
+          id="btnAgendamentosEfetuadosEq"
+          expand="block"
+          color="secondary"
+          [fill]="exibirAgendamentos ? 'solid' : 'outline'"
+          [disabled]="isLoadingDay"
+          (click)="alternarAgendamentos()"
+        >
+          Agendamentos efetuados
+        </ion-button>
+      </div>
+    </section>
+    } @if (selectedDate && exibirAgendamentos) {
+    <section
+      #schedulePanel
+      class="surface-panel schedule-panel"
+      aria-label="Agendamentos efetuados"
+    >
+      <h2>Agendamentos efetuados</h2>
+      <div class="table-wrapper">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th scope="col">Aula</th>
+              <th scope="col">Projetor</th>
+              <th scope="col">Caixa</th>
+              <th scope="col">Professor</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of scheduleRows; track $index) {
+            <tr [class.is-reserved]="row.reserved">
+              <td>{{ row.aula }}</td>
+              <td>{{ row.projector }}</td>
+              <td>{{ row.speaker }}</td>
+              <td>{{ row.teacher }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    }
+  </div>
+</ion-content>

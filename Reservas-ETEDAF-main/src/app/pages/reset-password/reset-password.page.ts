@@ -29,7 +29,7 @@ export class ResetPasswordPage implements OnInit {
       this.token = params['token'] || '';
       if (!this.token) {
         void this.notificationService.showToast('Token inválido ou ausente.', 'danger');
-        this.router.navigate(['/login']);
+        this.router.navigate(['/onlab/login']);
       }
     });
   }
@@ -59,7 +59,7 @@ export class ResetPasswordPage implements OnInit {
             'Senha redefinida com sucesso! Faça login.',
             'success'
           );
-          this.router.navigate(['/login']);
+          this.router.navigate(['/onlab/login']);
         },
         error: async (error) => {
           const message =

@@ -1,0 +1,51 @@
+.modal-date-banner {
+  background: #f0f8ff;
+  border: 1px solid #d1e7ff;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1rem;
+
+  .label {
+    font-size: 0.85rem;
+    color: #1463a5;
+  }
+
+  strong {
+    font-size: 1.15rem;
+    color: #0b3c66;
+    margin-top: 0.15rem;
+  }
+}
+
+.cancel-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.cancel-card {
+  padding: 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cancel-card-info {
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    color: #00569d;
+  }
+
+  p {
+    margin: 0.2rem 0;
+    font-size: 0.9rem;
+    color: #1e293b;
+  }
+}
+
+.select-item {
+  --background: #f9f8ff;
+  border-radius: 8px;
+}

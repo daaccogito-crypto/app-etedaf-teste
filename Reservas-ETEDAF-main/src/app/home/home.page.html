@@ -7,40 +7,36 @@
 
 <ion-content>
   <div class="container vertical">
-    <ion-card button (click)="navigateTo('/reserva-sala')">
+    <ion-card button (click)="navigateTo('/onlab/reserva-sala')">
       <ion-card-header>
         <ion-card-title>Reserva de Sala</ion-card-title>
       </ion-card-header>
     </ion-card>
 
-    <ion-card button (click)="navigateTo('/minhas-reservas')">
+    <ion-card button (click)="navigateTo('/onlab/reserva-equipamentos')">
+      <ion-card-header>
+        <ion-card-title>Reserva de Equipamentos</ion-card-title>
+      </ion-card-header>
+    </ion-card>
+
+    <ion-card button (click)="navigateTo('/onlab/minhas-reservas')">
       <ion-card-header>
         <ion-card-title>Minhas Reservas</ion-card-title>
       </ion-card-header>
     </ion-card>
 
-    <ion-card button (click)="navigateTo('/agendamentos')">
+    <ion-card button (click)="navigateTo('/onlab/agendamentos')">
       <ion-card-header>
         <ion-card-title>Agendamentos Efetuados</ion-card-title>
       </ion-card-header>
     </ion-card>
 
     @if (isAdmin) {
-    <ion-card button (click)="navigateTo('/gestao')">
+    <ion-card button (click)="navigateTo('/onlab/gestao')">
       <ion-card-header>
         <ion-card-title>Gestão</ion-card-title>
       </ion-card-header>
     </ion-card>
     }
-
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>
-          Reserva de Equipamentos
-          <hr />
-          (Em Breve)
-        </ion-card-title>
-      </ion-card-header>
-    </ion-card>
   </div>
 </ion-content>
