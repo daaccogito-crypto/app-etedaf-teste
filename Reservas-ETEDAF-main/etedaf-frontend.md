@@ -24,7 +24,7 @@ Oferecer uma interface acessível, responsiva e fiel à estética retrô da inst
 
 ## Escopo atual
 
-- portal institucional da ETEDAF na raiz web (`/`) com acesso paralelo a **On Lab** (`/onlab/login`) e **TAG** (`https://tag.etedaf.com.br`), enquanto o app Android pula o portal via `PortalGuard` indo direto para `/onlab/home` (se autenticado) ou `/onlab/login`;
+- portal institucional da ETEDAF na raiz web (`/`) com acesso paralelo a **On Lab** (`/onlab/login`) e **TAG** (`https://tag.etedaf.com.br`, projeto separado `NFChildrenSchool`), enquanto o app Android pula o portal via `PortalGuard` indo direto para `/onlab/home` (se autenticado) ou `/onlab/login`. A escolha por subpath `/onlab/*` (em vez de subdomínio) mantém mesma origem para cookies `httpOnly`/CORS, deploy único na Vercel e simplicidade no Capacitor;
 - login (`/onlab/login`, com `GuestGuard`) com suporte seguro a `?redirect=/onlab/...`;
 - cadastro com validação completa e recuperação/redefinição de senha (`/onlab/reset-password`);
 - seleção de sala ativa (`/onlab/reserva-sala`) e calendário semanal (`/onlab/home/reserva-sala/:id/calendario`);
