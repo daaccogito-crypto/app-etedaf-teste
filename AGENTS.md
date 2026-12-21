@@ -13,6 +13,7 @@ O repositório segue uma arquitetura cliente-servidor desacoplada:
 * **Repositórios independentes no futuro:** `Reservas-ETEDAF-API-main/` e `Reservas-ETEDAF-main/` podem ser publicados em repositórios separados; portanto, seus arquivos de documentação individuais (`README.md`, `etedaf-api.md`, `etedaf-frontend.md`) devem permanecer atualizados e autocontidos.
 * **Por que `/onlab/` (subpath) e não subdomínio:** a opção pelo subpath `/onlab/*` dentro do mesmo app Angular da raiz `/` (em vez de um subdomínio separado para o On Lab) foi uma decisão intencional para: (1) simplificar o acesso para os professores, (2) manter a mesma origem (`https://www.etedaf.com.br`) para cookies `httpOnly` e CORS, (3) usar um único deploy na Vercel e (4) evitar alterações complexas no app Android (Capacitor). Já o **TAG** (`https://tag.etedaf.com.br`) é um **projeto separado** da comunidade escolar (`NITE2SERVER/TAG-Tecnologia-de-Acesso-e-Gest-o`), acessado pela 2ª caixa paralela do portal `/` na mesma aba.
 * **Raiz do repositório** — automação compartilhada de qualidade (`.editorconfig`, Prettier, Husky, `lint-staged`, Commitlint, Dependabot e pipeline unificado de CI com Gitleaks, lint, testes, build e Playwright + `axe-core`).
+* **Histórico de decisões técnicas:** consulte [`CHANGELOG_DECISOES.md`](CHANGELOG_DECISOES.md) para entender o contexto, os riscos evitados e o motivo de cada correção estrutural antes de alterar guards, CORS, repositórios de slots ou textos do portal.
 
 ---
 

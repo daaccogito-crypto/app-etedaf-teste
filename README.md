@@ -87,3 +87,9 @@ npm --prefix Reservas-ETEDAF-main start
 * **Vercel (Web):** publique `Reservas-ETEDAF-main/` com `vercel.json` ativo (rewrite SPA para `/onlab/*`).
 * **Turso (Banco):** antes de rodar `db:migrate` em produção, faça backup prévio e execute em janela de manutenção. Em ambiente limpo, `db:seed` cria de forma idempotente as contas iniciais de teste, as 6 salas e os 7 equipamentos (`P1`–`P4`, `C1`–`C3`).
 * **Android (etapa final):** somente após Web + API + Turso validados, execute `npm run build:android`, teste em aparelho/emulador (confirmando que abre direto em `/onlab/*` sem exibir `/`) e gere o `.aab` assinado no Android Studio.
+
+---
+
+## Histórico de Mudanças e Decisões Técnicas
+
+Para detalhes sobre as correções recentes, os riscos evitados e as justificativas arquiteturais (cold start no login/app Android, isolamento de erros, CORS, limpeza explícita de slots e alinhamento com a Play Store), consulte [`CHANGELOG_DECISOES.md`](CHANGELOG_DECISOES.md).
