@@ -88,6 +88,8 @@ npm --prefix Reservas-ETEDAF-main start
 * **Turso (Banco):** antes de rodar `db:migrate` em produção, faça backup prévio e execute em janela de manutenção. Em ambiente limpo, `db:seed` cria de forma idempotente as contas iniciais de teste, as 6 salas e os 7 equipamentos (`P1`–`P4`, `C1`–`C3`).
 * **Android (etapa final):** somente após Web + API + Turso validados, execute `npm run build:android`, teste em aparelho/emulador (confirmando que abre direto em `/onlab/*` sem exibir `/`) e gere o `.aab` assinado no Android Studio.
 
+Para o roteiro completo de migração para as contas oficiais (GitHub `oficial`, Turso com migração da tabela `users`, Resend, Render, Vercel/DNS com 2 projetos e Android), consulte [`MIGRACAO_PRODUCAO.md`](MIGRACAO_PRODUCAO.md).
+
 ---
 
 ## Histórico de Mudanças e Decisões Técnicas
